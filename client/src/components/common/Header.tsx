@@ -1,4 +1,4 @@
-import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus, Moon, Sun, Languages } from 'lucide-react';
+import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus, Moon, Sun, Languages, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -39,9 +39,9 @@ export default function Header() {
               <Calendar className="w-4 h-4" />
               {t('roadmap')}
             </a>
-            <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
-              <Folder className="w-4 h-4" />
-              {t('projects')}
+            <a href="/reports" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
+              <BarChart3 className="w-4 h-4" />
+              {isRTL ? 'דוחות' : 'Reports'}
             </a>
             <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Users className="w-4 h-4" />
