@@ -20,6 +20,7 @@ export const useProjects = () => {
     updateProject: store.updateProject,
     deleteProject: store.deleteProject,
     setFilter: store.setFilter,
+    setFilters: store.setFilters,
     clearFilters: store.clearFilters,
     setLanguage: store.setLanguage,
     toggleTheme: store.toggleTheme,

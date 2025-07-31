@@ -1,6 +1,7 @@
 import Header from '@/components/common/Header';
 import RoadmapGrid from '@/components/roadmap/RoadmapGrid';
 import Legend from '@/components/roadmap/Legend';
+import FilterControls from '@/components/roadmap/FilterControls';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar, Filter, Plus, Download } from 'lucide-react';
@@ -41,6 +42,11 @@ export default function Roadmap() {
               </div>
             </div>
           </Card>
+        </div>
+
+        {/* Filter Controls */}
+        <div className="mb-6">
+          <FilterControls />
         </div>
 
         {/* Legend */}

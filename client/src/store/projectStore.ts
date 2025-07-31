@@ -4,9 +4,10 @@ import { IProject, Status } from '@/types';
 import { initialProjects } from '@/data/initialProjects';
 
 interface ProjectFilters {
-  status?: Status[];
-  month?: number;
-  year?: number;
+  status?: Status | null;
+  month?: number | null;
+  year?: number | null;
+  search?: string;
 }
 
 interface ProjectStore {
@@ -22,6 +23,7 @@ interface ProjectStore {
   updateProject: (id: string, updates: Partial<IProject>) => void;
   deleteProject: (id: string) => void;
   setFilter: (key: keyof ProjectFilters, value: any) => void;
+  setFilters: (filters: Partial<ProjectFilters>) => void;
   clearFilters: () => void;
   setLanguage: (language: 'he' | 'en') => void;
   toggleTheme: () => void;
@@ -69,6 +71,10 @@ export const useProjectStore = create<ProjectStore>()(
         filters: { ...state.filters, [key]: value }
       })),
 
+      setFilters: (newFilters) => set((state) => ({
+        filters: { ...state.filters, ...newFilters }
+      })),
+
       clearFilters: () => set({ filters: {} }),
 
       setLanguage: (language) => set({ language }),
@@ -84,13 +90,25 @@ export const useProjectStore = create<ProjectStore>()(
         const { projects, filters, currentYear } = get();
         let filtered = [...projects];
 
+        // Filter by search term
+        if (filters.search) {
+          const searchTerm = filters.search.toLowerCase();
+          filtered = filtered.filter(p => 
+            p.title.hebrew.toLowerCase().includes(searchTerm) ||
+            p.title.english.toLowerCase().includes(searchTerm) ||
+            p.description.hebrew.toLowerCase().includes(searchTerm) ||
+            p.description.english.toLowerCase().includes(searchTerm) ||
+            p.reqNumber.toLowerCase().includes(searchTerm)
+          );
+        }
+
         // Filter by status
-        if (filters.status?.length) {
-          filtered = filtered.filter(p => filters.status!.includes(p.status));
+        if (filters.status) {
+          filtered = filtered.filter(p => p.status === filters.status);
         }
 
         // Filter by month
-        if (filters.month !== undefined) {
+        if (filters.month !== null && filters.month !== undefined) {
           filtered = filtered.filter(p => {
             if (!p.startDate) return false;
             return new Date(p.startDate).getMonth() === filters.month;
@@ -98,7 +116,7 @@ export const useProjectStore = create<ProjectStore>()(
         }
 
         // Filter by year
-        if (filters.year !== undefined) {
+        if (filters.year) {
           filtered = filtered.filter(p => {
             if (!p.startDate) return false;
             return new Date(p.startDate).getFullYear() === filters.year;
