@@ -1,15 +1,27 @@
 import { format } from 'date-fns';
 import { getStatusConfig } from '@/utils/statusConfig';
+import { useModalStore } from '@/store/modalStore';
+import { useProjects } from '@/hooks/useProjects';
 import type { ITask } from '@/types';
 
 interface TaskCardProps {
   task: ITask;
+  projectId: string;
   isConnected?: boolean;
   isLast?: boolean;
 }
 
-export default function TaskCard({ task, isConnected = false, isLast = false }: TaskCardProps) {
+export default function TaskCard({ task, projectId, isConnected = false, isLast = false }: TaskCardProps) {
   const statusConfig = getStatusConfig(task.status);
+  const { openProjectModal } = useModalStore();
+  const { projects } = useProjects();
+  
+  const handleClick = () => {
+    const project = projects.find(p => p.id === projectId);
+    if (project) {
+      openProjectModal(project);
+    }
+  };
   
   // Calculate task duration in months if it has both start and end dates
   const getTaskSpan = () => {
@@ -40,6 +52,7 @@ export default function TaskCard({ task, isConnected = false, isLast = false }: 
           borderColor: statusConfig.color,
           color: statusConfig.textColor
         }}
+        onClick={handleClick}
       >
         <div className="font-medium mb-1 leading-tight">
           {task.title.hebrew}

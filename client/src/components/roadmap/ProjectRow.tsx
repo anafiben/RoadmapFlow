@@ -1,5 +1,6 @@
 import { getStatusConfig } from '@/utils/statusConfig';
 import { getTasksForMonth, getTaskMonthPosition } from '@/utils/dateUtils';
+import { useModalStore } from '@/store/modalStore';
 import TaskCard from './TaskCard';
 import type { IProject } from '@/types';
 
@@ -9,11 +10,15 @@ interface ProjectRowProps {
 
 export default function ProjectRow({ project }: ProjectRowProps) {
   const statusConfig = getStatusConfig(project.status);
+  const { openProjectModal } = useModalStore();
 
   return (
     <>
       {/* Project Name Cell */}
-      <div className="project-row-name p-4 border-b border-surface-200/50 bg-surface-100/20 hover:bg-surface-100/40 transition-colors">
+      <div 
+        className="project-row-name p-4 border-b border-surface-200/50 bg-surface-100/20 hover:bg-surface-100/40 transition-colors cursor-pointer"
+        onClick={() => openProjectModal(project)}
+      >
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <span 
@@ -57,6 +62,7 @@ export default function ProjectRow({ project }: ProjectRowProps) {
                   <TaskCard 
                     key={task.id}
                     task={task}
+                    projectId={project.id}
                     isConnected={isConnected}
                     isLast={isLast}
                   />
