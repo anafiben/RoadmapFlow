@@ -1,10 +1,11 @@
-import { Search, Filter, X } from 'lucide-react';
+import { Search, Filter, X, Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useModalStore } from '@/store/modalStore';
 import { getStatusConfig } from '@/utils/statusConfig';
 import type { Status } from '@/types';
 
@@ -20,6 +21,7 @@ export default function FilterControls() {
   } = useProjects();
   
   const { t, getMonths, isRTL } = useTranslation();
+  const { openExportModal, openImportModal } = useModalStore();
   const months = getMonths().map((label, index) => ({ value: index, label }));
 
   const handleStatusFilter = (status: string) => {
@@ -71,6 +73,28 @@ export default function FilterControls() {
             {t('clearFilters')}
           </Button>
         )}
+        
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={openExportModal}
+            className="gap-2 text-slate-300 border-slate-600 hover:bg-slate-700"
+          >
+            <Download className="w-4 h-4" />
+            {t('export')}
+          </Button>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={openImportModal}
+            className="gap-2 text-slate-300 border-slate-600 hover:bg-slate-700"
+          >
+            <Upload className="w-4 h-4" />
+            {isRTL ? 'ייבא' : 'Import'}
+          </Button>
+        </div>
         
         <div className={`${isRTL ? 'mr-auto' : 'ml-auto'} text-sm text-slate-400`}>
           {filteredProjects.length} {t('projectsShown')}

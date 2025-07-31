@@ -31,6 +31,11 @@ const translations = {
     delete: 'מחק',
     edit: 'ערוך',
     
+    // Import/Export
+    import: 'ייבא',
+    importProjects: 'ייבא פרויקטים',
+    exportProjects: 'ייצא פרויקטים',
+    
     // Roadmap
     yearlyRoadmap: 'מפת דרכים שנתית',
     chronologicalView: 'תצוגה כרונולוגית של כל הפרויקטים לשנת 2025',
@@ -112,6 +117,11 @@ const translations = {
     update: 'Update',
     delete: 'Delete',
     edit: 'Edit',
+    
+    // Import/Export
+    import: 'Import',
+    importProjects: 'Import Projects',
+    exportProjects: 'Export Projects',
     
     // Roadmap
     yearlyRoadmap: 'Yearly Roadmap',

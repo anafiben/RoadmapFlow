@@ -8,6 +8,8 @@ import ProjectModal from "@/components/roadmap/ProjectModal";
 import AddProjectModal from "@/components/modals/AddProjectModal";
 import EditProjectModal from "@/components/modals/EditProjectModal";
 import DeleteConfirmModal from "@/components/modals/DeleteConfirmModal";
+import ExportModal from "@/components/export/ExportModal";
+import ImportModal from "@/components/import/ImportModal";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useModalStore } from "@/store/modalStore";
 import { useProjects } from "@/hooks/useProjects";
@@ -37,7 +39,11 @@ function AppContent() {
     closeEditProjectModal,
     isDeleteModalOpen,
     deletingProject,
-    closeDeleteModal
+    closeDeleteModal,
+    isExportModalOpen,
+    closeExportModal,
+    isImportModalOpen,
+    closeImportModal
   } = useModalStore();
   const { deleteProject } = useProjects();
   const { toast } = useToast();
@@ -93,6 +99,16 @@ function AppContent() {
         project={deletingProject}
         onConfirm={handleConfirmDelete}
         onCancel={closeDeleteModal}
+      />
+      
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={closeExportModal}
+      />
+      
+      <ImportModal
+        isOpen={isImportModalOpen}
+        onClose={closeImportModal}
       />
     </div>
   );
