@@ -1,127 +1,142 @@
 import { create } from 'zustand';
-import { IProject, ITask, TeamMember, DashboardStats, FilterOptions, SortOptions } from '@/types';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { IProject, Status } from '@/types';
 import { initialProjects } from '@/data/initialProjects';
 
+interface ProjectFilters {
+  status?: Status[];
+  month?: number;
+  year?: number;
+}
+
 interface ProjectStore {
+  // State
   projects: IProject[];
-  tasks: ITask[];
-  teamMembers: TeamMember[];
-  stats: DashboardStats;
-  filters: FilterOptions;
-  sortOptions: SortOptions;
+  filters: ProjectFilters;
+  language: 'he' | 'en';
+  theme: 'dark' | 'light';
+  currentYear: number;
   
   // Actions
-  setProjects: (projects: IProject[]) => void;
   addProject: (project: IProject) => void;
   updateProject: (id: string, updates: Partial<IProject>) => void;
   deleteProject: (id: string) => void;
-  
-  setTasks: (tasks: ITask[]) => void;
-  addTask: (task: ITask) => void;
-  updateTask: (id: string, updates: Partial<ITask>) => void;
-  deleteTask: (id: string) => void;
-  
-  setTeamMembers: (members: TeamMember[]) => void;
-  addTeamMember: (member: TeamMember) => void;
-  
-  setFilters: (filters: FilterOptions) => void;
-  setSortOptions: (options: SortOptions) => void;
-  setStats: (stats: DashboardStats) => void;
+  setFilter: (key: keyof ProjectFilters, value: any) => void;
+  clearFilters: () => void;
+  setLanguage: (language: 'he' | 'en') => void;
+  toggleTheme: () => void;
+  setCurrentYear: (year: number) => void;
   
   // Computed getters
   getFilteredProjects: () => IProject[];
-  getProjectsByStatus: () => Record<string, IProject[]>;
-  getTasksByProject: (projectId: string) => ITask[];
+  getProjectStats: () => {
+    total: number;
+    completed: number;
+    active: number;
+    pending: number;
+    planning: number;
+    hold: number;
+    delayed: number;
+  };
 }
 
-export const useProjectStore = create<ProjectStore>((set, get) => ({
-  projects: initialProjects,
-  tasks: initialProjects.flatMap(p => p.tasks),
-  teamMembers: [],
-  stats: {
-    totalProjects: initialProjects.length,
-    completedProjects: initialProjects.filter(p => p.status === 'completed').length,
-    activeProjects: initialProjects.filter(p => p.status === 'active').length,
-    pendingTasks: initialProjects.flatMap(p => p.tasks).filter(t => t.status === 'pending').length,
-    teamMembers: 0,
-    projectsByStatus: {
-      completed: initialProjects.filter(p => p.status === 'completed').length,
-      active: initialProjects.filter(p => p.status === 'active').length,
-      pending: initialProjects.filter(p => p.status === 'pending').length,
-      planning: initialProjects.filter(p => p.status === 'planning').length,
-      hold: initialProjects.filter(p => p.status === 'hold').length,
-      delayed: initialProjects.filter(p => p.status === 'delayed').length,
-    },
-    projectsByPriority: {
-      high: initialProjects.filter(p => p.priority === 'high').length,
-      medium: initialProjects.filter(p => p.priority === 'medium').length,
-      low: initialProjects.filter(p => p.priority === 'low').length,
-    }
-  },
-  filters: {},
-  sortOptions: {
-    field: 'createdAt',
-    direction: 'desc'
-  },
+export const useProjectStore = create<ProjectStore>()(
+  persist(
+    (set, get) => ({
+      // Initial state
+      projects: initialProjects,
+      filters: {},
+      language: 'he',
+      theme: 'dark',
+      currentYear: new Date().getFullYear(),
 
-  setProjects: (projects) => set({ projects }),
-  addProject: (project) => set((state) => ({ projects: [...state.projects, project] })),
-  updateProject: (id, updates) => set((state) => ({
-    projects: state.projects.map(p => p.id === id ? { ...p, ...updates } : p)
-  })),
-  deleteProject: (id) => set((state) => ({
-    projects: state.projects.filter(p => p.id !== id)
-  })),
+      // Actions
+      addProject: (project) => set((state) => ({ 
+        projects: [...state.projects, project] 
+      })),
 
-  setTasks: (tasks) => set({ tasks }),
-  addTask: (task) => set((state) => ({ tasks: [...state.tasks, task] })),
-  updateTask: (id, updates) => set((state) => ({
-    tasks: state.tasks.map(t => t.id === id ? { ...t, ...updates } : t)
-  })),
-  deleteTask: (id) => set((state) => ({
-    tasks: state.tasks.filter(t => t.id !== id)
-  })),
+      updateProject: (id, updates) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === id ? { ...p, ...updates, updatedAt: new Date() } : p
+        )
+      })),
 
-  setTeamMembers: (members) => set({ teamMembers: members }),
-  addTeamMember: (member) => set((state) => ({ teamMembers: [...state.teamMembers, member] })),
+      deleteProject: (id) => set((state) => ({
+        projects: state.projects.filter(p => p.id !== id)
+      })),
 
-  setFilters: (filters) => set({ filters }),
-  setSortOptions: (options) => set({ sortOptions: options }),
-  setStats: (stats) => set({ stats }),
+      setFilter: (key, value) => set((state) => ({
+        filters: { ...state.filters, [key]: value }
+      })),
 
-  // Computed getters
-  getFilteredProjects: () => {
-    const { projects, filters } = get();
-    let filtered = [...projects];
+      clearFilters: () => set({ filters: {} }),
 
-    if (filters.status?.length) {
-      filtered = filtered.filter(p => filters.status!.includes(p.status));
-    }
-    if (filters.priority?.length) {
-      filtered = filtered.filter(p => filters.priority!.includes(p.priority));
-    }
-    if (filters.tags?.length) {
-      filtered = filtered.filter(p => 
-        p.tags.some(tag => filters.tags!.includes(tag))
-      );
-    }
+      setLanguage: (language) => set({ language }),
 
-    return filtered;
-  },
+      toggleTheme: () => set((state) => ({
+        theme: state.theme === 'dark' ? 'light' : 'dark'
+      })),
 
-  getProjectsByStatus: () => {
-    const projects = get().projects;
-    return projects.reduce((acc, project) => {
-      if (!acc[project.status]) {
-        acc[project.status] = [];
+      setCurrentYear: (year) => set({ currentYear: year }),
+
+      // Computed getters
+      getFilteredProjects: () => {
+        const { projects, filters, currentYear } = get();
+        let filtered = [...projects];
+
+        // Filter by status
+        if (filters.status?.length) {
+          filtered = filtered.filter(p => filters.status!.includes(p.status));
+        }
+
+        // Filter by month
+        if (filters.month !== undefined) {
+          filtered = filtered.filter(p => {
+            if (!p.startDate) return false;
+            return new Date(p.startDate).getMonth() === filters.month;
+          });
+        }
+
+        // Filter by year
+        if (filters.year !== undefined) {
+          filtered = filtered.filter(p => {
+            if (!p.startDate) return false;
+            return new Date(p.startDate).getFullYear() === filters.year;
+          });
+        } else {
+          // Default to current year if no year filter
+          filtered = filtered.filter(p => {
+            if (!p.startDate) return true;
+            return new Date(p.startDate).getFullYear() === currentYear;
+          });
+        }
+
+        return filtered;
+      },
+
+      getProjectStats: () => {
+        const projects = get().getFilteredProjects();
+        return {
+          total: projects.length,
+          completed: projects.filter(p => p.status === 'completed').length,
+          active: projects.filter(p => p.status === 'active').length,
+          pending: projects.filter(p => p.status === 'pending').length,
+          planning: projects.filter(p => p.status === 'planning').length,
+          hold: projects.filter(p => p.status === 'hold').length,
+          delayed: projects.filter(p => p.status === 'delayed').length,
+        };
       }
-      acc[project.status].push(project);
-      return acc;
-    }, {} as Record<string, IProject[]>);
-  },
-
-  getTasksByProject: (projectId: string) => {
-    const project = get().projects.find(p => p.id === projectId);
-    return project?.tasks || [];
-  }
-}));
+    }),
+    {
+      name: 'project-store',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        projects: state.projects,
+        language: state.language,
+        theme: state.theme,
+        currentYear: state.currentYear,
+        // Don't persist filters as they should reset on page load
+      }),
+    }
+  )
+);

@@ -1,85 +1,57 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
-import { Project, Task, User } from '@/types/project';
+import { useProjectStore } from '@/store/projectStore';
+import { IProject, Status } from '@/types';
 
+// Custom hook for easy access to projects and project-related functionality
 export const useProjects = () => {
-  return useQuery<Project[]>({
-    queryKey: ['/api/projects'],
-  });
+  const store = useProjectStore();
+  
+  return {
+    // Data
+    projects: store.projects,
+    filteredProjects: store.getFilteredProjects(),
+    stats: store.getProjectStats(),
+    filters: store.filters,
+    language: store.language,
+    theme: store.theme,
+    currentYear: store.currentYear,
+    
+    // Actions
+    addProject: store.addProject,
+    updateProject: store.updateProject,
+    deleteProject: store.deleteProject,
+    setFilter: store.setFilter,
+    clearFilters: store.clearFilters,
+    setLanguage: store.setLanguage,
+    toggleTheme: store.toggleTheme,
+    setCurrentYear: store.setCurrentYear,
+  };
 };
 
+// Hook for project filtering
+export const useProjectFilters = () => {
+  const { filters, setFilter, clearFilters } = useProjects();
+  
+  const setStatusFilter = (status: Status[]) => setFilter('status', status);
+  const setMonthFilter = (month: number) => setFilter('month', month);
+  const setYearFilter = (year: number) => setFilter('year', year);
+  
+  return {
+    filters,
+    setStatusFilter,
+    setMonthFilter,
+    setYearFilter,
+    clearFilters,
+  };
+};
+
+// Hook for getting a specific project
 export const useProject = (id: string) => {
-  return useQuery<Project>({
-    queryKey: ['/api/projects', id],
-    enabled: !!id,
-  });
+  const { projects } = useProjects();
+  return projects.find(p => p.id === id);
 };
 
-export const useTasks = (projectId?: string) => {
-  return useQuery<Task[]>({
-    queryKey: projectId ? ['/api/tasks', 'project', projectId] : ['/api/tasks'],
-  });
-};
-
-export const useUsers = () => {
-  return useQuery<User[]>({
-    queryKey: ['/api/users'],
-  });
-};
-
-export const useCreateProject = () => {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: async (project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>) => {
-      const response = await apiRequest('POST', '/api/projects', project);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
-    },
-  });
-};
-
-export const useUpdateProject = () => {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string } & Partial<Project>) => {
-      const response = await apiRequest('PATCH', `/api/projects/${id}`, updates);
-      return response.json();
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/projects', variables.id] });
-    },
-  });
-};
-
-export const useDeleteProject = () => {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: async (id: string) => {
-      const response = await apiRequest('DELETE', `/api/projects/${id}`);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
-    },
-  });
-};
-
-export const useCreateTask = () => {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
-      const response = await apiRequest('POST', '/api/tasks', task);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/tasks'] });
-    },
-  });
+// Hook for project statistics
+export const useProjectStats = () => {
+  const { stats } = useProjects();
+  return stats;
 };

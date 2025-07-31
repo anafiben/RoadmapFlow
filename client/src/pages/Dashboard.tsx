@@ -12,8 +12,7 @@ import { useProjects } from '@/hooks/useProjects';
 import { useProjectStore } from '@/store/projectStore';
 
 export default function Dashboard() {
-  const { data: projects, isLoading } = useProjects();
-  const { stats, projects: storeProjects } = useProjectStore();
+  const { filteredProjects, stats } = useProjects();
 
   const handleCreateProject = () => {
     console.log('Create project');
@@ -31,8 +30,8 @@ export default function Dashboard() {
     console.log('Generate report');
   };
 
-  // Use projects from store instead of mock data
-  const displayProjects = storeProjects.slice(0, 3); // Show first 3 projects
+  // Use filtered projects from store  
+  const displayProjects = filteredProjects.slice(0, 3); // Show first 3 projects
 
   const mockDeadlines = [
     {
@@ -79,18 +78,7 @@ export default function Dashboard() {
     },
   ];
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-dark">
-        <Header />
-        <main className="flex-1 container mx-auto px-4 py-8">
-          <div className="text-center">
-            <p className="text-slate-400">טוען נתונים...</p>
-          </div>
-        </main>
-      </div>
-    );
-  }
+  // No loading state needed since we're using Zustand store directly
 
   return (
     <div className="min-h-screen bg-gradient-dark">
@@ -118,28 +106,28 @@ export default function Dashboard() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
               <StatsCard 
                 title="פרויקטים פעילים"
-                value={12}
+                value={stats.active}
                 icon={Folder}
                 iconColor="text-primary"
                 iconBgColor="bg-primary/20"
               />
               <StatsCard 
-                title="משימות הושלמו"
-                value={47}
+                title="פרויקטים הושלמו"
+                value={stats.completed}
                 icon={CheckCircle}
                 iconColor="text-secondary"
                 iconBgColor="bg-secondary/20"
               />
               <StatsCard 
-                title="משימות ממתינות"
-                value={23}
+                title="בתכנון"
+                value={stats.planning}
                 icon={Clock}
                 iconColor="text-accent"
                 iconBgColor="bg-accent/20"
               />
               <StatsCard 
-                title="חברי צוות"
-                value={8}
+                title="סה&quot;כ פרויקטים"
+                value={stats.total}
                 icon={Users}
                 iconColor="text-red-400"
                 iconBgColor="bg-red-500/20"

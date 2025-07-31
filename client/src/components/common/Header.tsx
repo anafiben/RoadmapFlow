@@ -1,7 +1,10 @@
-import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus } from 'lucide-react';
+import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useProjects } from '@/hooks/useProjects';
 
 export default function Header() {
+  const { stats, theme, toggleTheme } = useProjects();
+
   return (
     <header className="bg-surface-100/50 backdrop-blur-sm border-b border-surface-200/50 sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4">
@@ -13,7 +16,9 @@ export default function Header() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-slate-100 font-rubik">מפת דרכים - פרויקטים 2025</h1>
-              <p className="text-sm text-slate-400">ניהול פרויקטים מתקדם</p>
+              <p className="text-sm text-slate-400">
+                ניהול פרויקטים מתקדם • {stats.total} פרויקטים פעילים
+              </p>
             </div>
           </div>
           
@@ -41,6 +46,15 @@ export default function Header() {
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" className="p-2 text-slate-400 hover:text-slate-200">
               <Bell className="w-5 h-5" />
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="p-2 text-slate-400 hover:text-slate-200"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'החלף למצב בהיר' : 'החלף למצב כהה'}
+            >
+              {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </Button>
             <Button variant="ghost" size="sm" className="p-2 text-slate-400 hover:text-slate-200">
               <Settings className="w-5 h-5" />
