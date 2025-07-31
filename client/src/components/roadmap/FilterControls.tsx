@@ -4,26 +4,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card } from '@/components/ui/card';
 import { useProjects } from '@/hooks/useProjects';
+import { useTranslation } from '@/hooks/useTranslation';
 import { getStatusConfig } from '@/utils/statusConfig';
 import type { Status } from '@/types';
 
 const ALL_STATUSES: Status[] = ['completed', 'active', 'pending', 'planning', 'hold', 'delayed'];
-
-const MONTHS_HEBREW = [
-  { value: 0, label: 'ינואר' },
-  { value: 1, label: 'פברואר' },
-  { value: 2, label: 'מרץ' },
-  { value: 3, label: 'אפריל' },
-  { value: 4, label: 'מאי' },
-  { value: 5, label: 'יוני' },
-  { value: 6, label: 'יולי' },
-  { value: 7, label: 'אוגוסט' },
-  { value: 8, label: 'ספטמבר' },
-  { value: 9, label: 'אוקטובר' },
-  { value: 10, label: 'נובמבר' },
-  { value: 11, label: 'דצמבר' }
-];
-
 const YEARS = [2024, 2025, 2026];
 
 export default function FilterControls() {
@@ -33,6 +18,9 @@ export default function FilterControls() {
     clearFilters, 
     filteredProjects 
   } = useProjects();
+  
+  const { t, getMonths, isRTL } = useTranslation();
+  const months = getMonths().map((label, index) => ({ value: index, label }));
 
   const handleStatusFilter = (status: string) => {
     setFilters({
@@ -69,7 +57,7 @@ export default function FilterControls() {
       <div className="flex items-center gap-4 mb-4">
         <div className="flex items-center gap-2">
           <Filter className="w-5 h-5 text-primary" />
-          <h3 className="text-lg font-semibold text-slate-200 font-rubik">סינון וחיפוש</h3>
+          <h3 className="text-lg font-semibold text-slate-200 font-rubik">{t('filterAndSearch')}</h3>
         </div>
         
         {hasActiveFilters && (
@@ -80,34 +68,34 @@ export default function FilterControls() {
             className="gap-2 text-slate-300 border-slate-600 hover:bg-slate-700"
           >
             <X className="w-4 h-4" />
-            נקה סינונים
+            {t('clearFilters')}
           </Button>
         )}
         
-        <div className="mr-auto text-sm text-slate-400">
-          {filteredProjects.length} פרויקטים מוצגים
+        <div className={`${isRTL ? 'mr-auto' : 'ml-auto'} text-sm text-slate-400`}>
+          {filteredProjects.length} {t('projectsShown')}
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Search Input */}
         <div className="relative">
-          <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400`} />
           <Input
-            placeholder="חיפוש פרויקטים..."
+            placeholder={t('searchProjects')}
             value={filters.search || ''}
             onChange={handleSearchChange}
-            className="pr-10 bg-surface-200/50 border-surface-300/50 text-slate-200 placeholder:text-slate-400"
+            className={`${isRTL ? 'pr-10' : 'pl-10'} bg-surface-200/50 border-surface-300/50 text-slate-200 placeholder:text-slate-400`}
           />
         </div>
 
         {/* Status Filter */}
         <Select value={filters.status || 'all'} onValueChange={handleStatusFilter}>
           <SelectTrigger className="bg-surface-200/50 border-surface-300/50 text-slate-200">
-            <SelectValue placeholder="סטטוס" />
+            <SelectValue placeholder={t('status')} />
           </SelectTrigger>
           <SelectContent className="bg-surface-200 border-surface-300">
-            <SelectItem value="all" className="text-slate-200">כל הסטטוסים</SelectItem>
+            <SelectItem value="all" className="text-slate-200">{t('allStatuses')}</SelectItem>
             {ALL_STATUSES.map((status) => {
               const config = getStatusConfig(status);
               return (
@@ -117,7 +105,7 @@ export default function FilterControls() {
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: config.color }}
                     />
-                    {config.label.hebrew}
+                    {isRTL ? config.label.hebrew : config.label.english}
                   </div>
                 </SelectItem>
               );
@@ -131,11 +119,11 @@ export default function FilterControls() {
           onValueChange={handleMonthFilter}
         >
           <SelectTrigger className="bg-surface-200/50 border-surface-300/50 text-slate-200">
-            <SelectValue placeholder="חודש" />
+            <SelectValue placeholder={t('month')} />
           </SelectTrigger>
           <SelectContent className="bg-surface-200 border-surface-300">
-            <SelectItem value="all" className="text-slate-200">כל החודשים</SelectItem>
-            {MONTHS_HEBREW.map((month) => (
+            <SelectItem value="all" className="text-slate-200">{t('allMonths')}</SelectItem>
+            {months.map((month) => (
               <SelectItem key={month.value} value={month.value.toString()} className="text-slate-200">
                 {month.label}
               </SelectItem>
@@ -146,10 +134,10 @@ export default function FilterControls() {
         {/* Year Filter */}
         <Select value={filters.year?.toString() || 'all'} onValueChange={handleYearFilter}>
           <SelectTrigger className="bg-surface-200/50 border-surface-300/50 text-slate-200">
-            <SelectValue placeholder="שנה" />
+            <SelectValue placeholder={t('year')} />
           </SelectTrigger>
           <SelectContent className="bg-surface-200 border-surface-300">
-            <SelectItem value="all" className="text-slate-200">כל השנים</SelectItem>
+            <SelectItem value="all" className="text-slate-200">{t('allYears')}</SelectItem>
             {YEARS.map((year) => (
               <SelectItem key={year} value={year.toString()} className="text-slate-200">
                 {year}
@@ -166,7 +154,7 @@ export default function FilterControls() {
             onClick={() => handleStatusFilter('active')}
             className={`${filters.status === 'active' ? 'bg-primary/20 border-primary' : ''} text-slate-300 border-slate-600 hover:bg-slate-700`}
           >
-            פעילים
+            {t('active')}
           </Button>
           <Button 
             variant="outline" 
@@ -174,7 +162,7 @@ export default function FilterControls() {
             onClick={() => handleStatusFilter('completed')}
             className={`${filters.status === 'completed' ? 'bg-secondary/20 border-secondary' : ''} text-slate-300 border-slate-600 hover:bg-slate-700`}
           >
-            הושלמו
+            {t('completed')}
           </Button>
         </div>
       </div>

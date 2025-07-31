@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import { getStatusConfig } from '@/utils/statusConfig';
 import { useModalStore } from '@/store/modalStore';
 import { useProjects } from '@/hooks/useProjects';
+import { useTranslation } from '@/hooks/useTranslation';
 import type { ITask } from '@/types';
 
 interface TaskCardProps {
@@ -15,6 +16,7 @@ export default function TaskCard({ task, projectId, isConnected = false, isLast 
   const statusConfig = getStatusConfig(task.status);
   const { openProjectModal } = useModalStore();
   const { projects } = useProjects();
+  const { formatShortDate, isRTL, t } = useTranslation();
   
   const handleClick = () => {
     const project = projects.find(p => p.id === projectId);
@@ -54,16 +56,16 @@ export default function TaskCard({ task, projectId, isConnected = false, isLast 
         }}
         onClick={handleClick}
       >
-        <div className="font-medium mb-1 leading-tight">
-          {task.title.hebrew}
+        <div className={`font-medium mb-1 leading-tight ${isRTL ? 'text-right' : 'text-left'}`}>
+          {isRTL ? task.title.hebrew : task.title.english}
         </div>
         <div className="flex items-center justify-between text-xs opacity-90">
           {task.startDate && (
-            <span>{format(task.startDate, 'dd/MM')}</span>
+            <span>{formatShortDate(task.startDate)}</span>
           )}
           {task.priority && (
             <span className="px-1 py-0.5 rounded text-xs font-medium bg-black/20">
-              {task.priority === 'high' ? 'גבוה' : task.priority === 'medium' ? 'בינוני' : 'נמוך'}
+              {t(task.priority)}
             </span>
           )}
         </div>

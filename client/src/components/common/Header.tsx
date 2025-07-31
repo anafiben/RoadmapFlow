@@ -1,9 +1,11 @@
-import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus, Moon, Sun } from 'lucide-react';
+import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus, Moon, Sun, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useProjects } from '@/hooks/useProjects';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function Header() {
   const { stats, theme, toggleTheme } = useProjects();
+  const { t, language, toggleLanguage, isRTL } = useTranslation();
 
   return (
     <header className="bg-surface-100/50 backdrop-blur-sm border-b border-surface-200/50 sticky top-0 z-50">
@@ -15,9 +17,11 @@ export default function Header() {
               <Map className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-100 font-rubik">מפת דרכים - פרויקטים 2025</h1>
+              <h1 className="text-xl font-bold text-slate-100 font-rubik">
+                {language === 'he' ? 'מפת דרכים - פרויקטים 2025' : 'Roadmap - Projects 2025'}
+              </h1>
               <p className="text-sm text-slate-400">
-                ניהול פרויקטים מתקדם • {stats.total} פרויקטים פעילים
+                {t('projectManagement')} • {stats.total} {t('activeProjects')}
               </p>
             </div>
           </div>
@@ -26,19 +30,19 @@ export default function Header() {
           <nav className="hidden md:flex items-center gap-6">
             <a href="/" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <LayoutDashboard className="w-4 h-4" />
-              לוח בקרה
+              {t('dashboard')}
             </a>
             <a href="/roadmap" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Calendar className="w-4 h-4" />
-              מפת דרכים
+              {t('roadmap')}
             </a>
             <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Folder className="w-4 h-4" />
-              פרויקטים
+              {t('projects')}
             </a>
             <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Users className="w-4 h-4" />
-              צוות
+              {t('team')}
             </a>
           </nav>
           
@@ -51,8 +55,18 @@ export default function Header() {
               variant="ghost" 
               size="sm" 
               className="p-2 text-slate-400 hover:text-slate-200"
+              onClick={toggleLanguage}
+              title={language === 'he' ? 'Switch to English' : 'החלף לעברית'}
+            >
+              <Languages className="w-5 h-5" />
+              <span className="text-xs ml-1">{language.toUpperCase()}</span>
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="p-2 text-slate-400 hover:text-slate-200"
               onClick={toggleTheme}
-              title={theme === 'dark' ? 'החלף למצב בהיר' : 'החלף למצב כהה'}
+              title={theme === 'dark' ? t('switchToLight') : t('switchToDark')}
             >
               {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </Button>

@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { X, Calendar, Clock, User, CheckCircle } from 'lucide-react';
-import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useModalStore } from '@/store/modalStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { getStatusConfig } from '@/utils/statusConfig';
 import type { IProject } from '@/types';
 
@@ -13,6 +13,7 @@ interface ProjectModalProps {
 
 const ProjectModalContent = ({ project }: ProjectModalProps) => {
   const statusConfig = getStatusConfig(project.status);
+  const { t, formatDate, formatShortDate, isRTL } = useTranslation();
 
   return (
     <div className="space-y-6">
@@ -28,17 +29,23 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
           </span>
           <span className="text-xs px-2 py-1 rounded-full text-slate-200"
                 style={{ backgroundColor: `${statusConfig.color}20` }}>
-            {statusConfig.label.hebrew}
+            {isRTL ? statusConfig.label.hebrew : statusConfig.label.english}
           </span>
         </div>
         
-        <h2 className="text-2xl font-bold text-slate-100 font-rubik leading-tight">
-          {project.title.hebrew}
+        <h2 className={`text-2xl font-bold text-slate-100 font-rubik leading-tight ${isRTL ? 'text-right' : 'text-left'}`}>
+          {isRTL ? project.title.hebrew : project.title.english}
         </h2>
         
-        {project.title.english && (
-          <p className="text-lg text-slate-300 font-medium">
+        {isRTL && project.title.english && (
+          <p className="text-lg text-slate-300 font-medium text-left">
             {project.title.english}
+          </p>
+        )}
+        
+        {!isRTL && project.title.hebrew && (
+          <p className="text-lg text-slate-300 font-medium text-right">
+            {project.title.hebrew}
           </p>
         )}
       </div>
@@ -48,14 +55,14 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
         <Card className="bg-surface-200/30 border-surface-300/50 p-4">
           <div className="flex items-center gap-2 mb-2">
             <Calendar className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-slate-300">תאריכים</span>
+            <span className="text-sm font-medium text-slate-300">{t('dates')}</span>
           </div>
-          <div className="space-y-1 text-sm text-slate-400">
+          <div className={`space-y-1 text-sm text-slate-400 ${isRTL ? 'text-right' : 'text-left'}`}>
             {project.startDate && (
-              <div>התחלה: {format(project.startDate, 'dd/MM/yyyy')}</div>
+              <div>{t('startDate')}: {formatDate(project.startDate)}</div>
             )}
             {project.endDate && (
-              <div>סיום: {format(project.endDate, 'dd/MM/yyyy')}</div>
+              <div>{t('endDate')}: {formatDate(project.endDate)}</div>
             )}
           </div>
         </Card>
@@ -63,7 +70,7 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
         <Card className="bg-surface-200/30 border-surface-300/50 p-4">
           <div className="flex items-center gap-2 mb-2">
             <CheckCircle className="w-4 h-4 text-secondary" />
-            <span className="text-sm font-medium text-slate-300">התקדמות</span>
+            <span className="text-sm font-medium text-slate-300">{t('progress')}</span>
           </div>
           <div className="space-y-2">
             <div className="text-2xl font-bold text-slate-200">
@@ -84,23 +91,28 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
         <Card className="bg-surface-200/30 border-surface-300/50 p-4">
           <div className="flex items-center gap-2 mb-2">
             <User className="w-4 h-4 text-accent" />
-            <span className="text-sm font-medium text-slate-300">צוות</span>
+            <span className="text-sm font-medium text-slate-300">{t('team')}</span>
           </div>
           <div className="text-sm text-slate-400">
-            {project.teamMembers?.length || 0} חברי צוות
+            {project.teamMembers?.length || 0} {t('teamMembers')}
           </div>
         </Card>
       </div>
 
       {/* Description */}
       <Card className="bg-surface-200/30 border-surface-300/50 p-6">
-        <h3 className="text-lg font-semibold text-slate-200 mb-3 font-rubik">תיאור הפרויקט</h3>
-        <p className="text-slate-300 leading-relaxed text-right">
-          {project.description.hebrew}
+        <h3 className="text-lg font-semibold text-slate-200 mb-3 font-rubik">{t('projectDescription')}</h3>
+        <p className={`text-slate-300 leading-relaxed ${isRTL ? 'text-right' : 'text-left'}`}>
+          {isRTL ? project.description.hebrew : project.description.english}
         </p>
-        {project.description.english && (
+        {isRTL && project.description.english && (
           <p className="text-slate-400 leading-relaxed mt-3 text-left text-sm">
             {project.description.english}
+          </p>
+        )}
+        {!isRTL && project.description.hebrew && (
+          <p className="text-slate-400 leading-relaxed mt-3 text-right text-sm">
+            {project.description.hebrew}
           </p>
         )}
       </Card>
@@ -109,7 +121,7 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
       {project.tasks && project.tasks.length > 0 && (
         <Card className="bg-surface-200/30 border-surface-300/50 p-6">
           <h3 className="text-lg font-semibold text-slate-200 mb-4 font-rubik">
-            משימות ({project.tasks.length})
+            {t('tasks')} ({project.tasks.length})
           </h3>
           <div className="space-y-3 max-h-60 overflow-y-auto">
             {project.tasks.map((task) => {
@@ -124,15 +136,15 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
                     style={{ backgroundColor: taskStatusConfig.color }}
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-slate-200 text-right">
-                      {task.title.hebrew}
+                    <div className={`font-medium text-slate-200 ${isRTL ? 'text-right' : 'text-left'}`}>
+                      {isRTL ? task.title.hebrew : task.title.english}
                     </div>
                     <div className="flex items-center gap-4 mt-1 text-xs text-slate-400">
-                      <span>{taskStatusConfig.label.hebrew}</span>
+                      <span>{isRTL ? taskStatusConfig.label.hebrew : taskStatusConfig.label.english}</span>
                       {task.startDate && (
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
-                          {format(task.startDate, 'dd/MM')}
+                          {formatShortDate(task.startDate)}
                         </span>
                       )}
                       {task.priority && (
@@ -141,8 +153,7 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
                           task.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-300' :
                           'bg-green-500/20 text-green-300'
                         }`}>
-                          {task.priority === 'high' ? 'גבוה' : 
-                           task.priority === 'medium' ? 'בינוני' : 'נמוך'}
+                          {t(task.priority)}
                         </span>
                       )}
                     </div>
@@ -157,7 +168,7 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
       {/* Tags */}
       {project.tags && project.tags.length > 0 && (
         <div>
-          <h4 className="text-sm font-medium text-slate-300 mb-2">תגיות</h4>
+          <h4 className="text-sm font-medium text-slate-300 mb-2">{t('tags')}</h4>
           <div className="flex flex-wrap gap-2">
             {project.tags.map((tag) => (
               <span 
@@ -176,6 +187,7 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
 
 export default function ProjectModal() {
   const { isOpen, selectedProject, closeModal } = useModalStore();
+  const { isRTL } = useTranslation();
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -238,7 +250,7 @@ export default function ProjectModal() {
         data-modal
         className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-surface-100/95 to-surface-200/95 backdrop-blur-xl rounded-2xl border border-surface-200/50 shadow-2xl transform transition-all duration-300 animate-in fade-in-0 zoom-in-95"
         onClick={(e) => e.stopPropagation()}
-        style={{ direction: 'rtl' }}
+        style={{ direction: isRTL ? 'rtl' : 'ltr' }}
       >
         {/* Close Button */}
         <Button

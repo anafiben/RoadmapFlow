@@ -1,6 +1,7 @@
 import { getStatusConfig } from '@/utils/statusConfig';
 import { getTasksForMonth, getTaskMonthPosition } from '@/utils/dateUtils';
 import { useModalStore } from '@/store/modalStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import TaskCard from './TaskCard';
 import type { IProject } from '@/types';
 
@@ -11,6 +12,7 @@ interface ProjectRowProps {
 export default function ProjectRow({ project }: ProjectRowProps) {
   const statusConfig = getStatusConfig(project.status);
   const { openProjectModal } = useModalStore();
+  const { isRTL } = useTranslation();
 
   return (
     <>
@@ -29,11 +31,11 @@ export default function ProjectRow({ project }: ProjectRowProps) {
               {project.reqNumber}
             </span>
           </div>
-          <h3 className="text-slate-100 font-medium text-right leading-tight">
-            {project.title.hebrew}
+          <h3 className={`text-slate-100 font-medium leading-tight ${isRTL ? 'text-right' : 'text-left'}`}>
+            {isRTL ? project.title.hebrew : project.title.english}
           </h3>
           <div className="flex items-center gap-2 text-xs text-slate-400">
-            <span>{statusConfig.label.hebrew}</span>
+            <span>{isRTL ? statusConfig.label.hebrew : statusConfig.label.english}</span>
             <span>•</span>
             <span>{project.progress}%</span>
           </div>
@@ -51,7 +53,7 @@ export default function ProjectRow({ project }: ProjectRowProps) {
         return (
           <div 
             key={monthIndex}
-            className="roadmap-cell p-2 border-b border-surface-200/50 border-r border-surface-200/50 bg-surface-50/10 hover:bg-surface-100/20 transition-colors min-h-[100px] relative"
+            className={`roadmap-cell p-2 border-b border-surface-200/50 ${isRTL ? 'border-r' : 'border-l'} border-surface-200/50 bg-surface-50/10 hover:bg-surface-100/20 transition-colors min-h-[100px] relative`}
           >
             <div className="flex flex-col gap-1">
               {tasksStartingThisMonth.map((task, taskIndex) => {

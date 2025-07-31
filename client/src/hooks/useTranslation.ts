@@ -1,0 +1,208 @@
+import { useProjects } from './useProjects';
+import { format } from 'date-fns';
+import { he } from 'date-fns/locale';
+
+// Translation keys and texts
+const translations = {
+  he: {
+    // Navigation
+    dashboard: 'לוח בקרה',
+    roadmap: 'מפת דרכים',
+    projects: 'פרויקטים',
+    team: 'צוות',
+    
+    // Header
+    projectManagement: 'ניהול פרויקטים מתקדם',
+    activeProjects: 'פרויקטים פעילים',
+    
+    // Dashboard
+    welcomeTitle: 'ברוכים הבאים למפת הדרכים',
+    welcomeSubtitle: 'נהלו את כל הפרויקטים שלכם במקום אחד עם כלים מתקדמים לתכנון ומעקב',
+    newProject: 'פרויקט חדש',
+    completedProjects: 'פרויקטים הושלמו',
+    inPlanning: 'בתכנון',
+    totalProjects: 'סה״כ פרויקטים',
+    
+    // Roadmap
+    yearlyRoadmap: 'מפת דרכים שנתית',
+    chronologicalView: 'תצוגה כרונולוגית של כל הפרויקטים לשנת 2025',
+    filter: 'סינון',
+    export: 'ייצוא',
+    legend: 'מקרא',
+    
+    // Filter
+    filterAndSearch: 'סינון וחיפוש',
+    clearFilters: 'נקה סינונים',
+    projectsShown: 'פרויקטים מוצגים',
+    searchProjects: 'חיפוש פרויקטים...',
+    allStatuses: 'כל הסטטוסים',
+    allMonths: 'כל החודשים',
+    allYears: 'כל השנים',
+    status: 'סטטוס',
+    month: 'חודש',
+    year: 'שנה',
+    active: 'פעילים',
+    completed: 'הושלמו',
+    
+    // Status
+    activeStatus: 'פעיל',
+    completedStatus: 'הושלם',
+    pendingStatus: 'ממתין',
+    planningStatus: 'בתכנון',
+    holdStatus: 'מושהה',
+    delayedStatus: 'מתעכב',
+    
+    // Priority
+    high: 'גבוה',
+    medium: 'בינוני',
+    low: 'נמוך',
+    
+    // Modal
+    projectDescription: 'תיאור הפרויקט',
+    dates: 'תאריכים',
+    progress: 'התקדמות',
+    teamMembers: 'חברי צוות',
+    tasks: 'משימות',
+    tags: 'תגיות',
+    startDate: 'התחלה',
+    endDate: 'סיום',
+    
+    // Months
+    months: [
+      'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
+      'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'
+    ],
+    
+    // Theme
+    switchToLight: 'החלף למצב בהיר',
+    switchToDark: 'החלף למצב כהה',
+  },
+  
+  en: {
+    // Navigation
+    dashboard: 'Dashboard',
+    roadmap: 'Roadmap',
+    projects: 'Projects',
+    team: 'Team',
+    
+    // Header
+    projectManagement: 'Advanced Project Management',
+    activeProjects: 'Active Projects',
+    
+    // Dashboard
+    welcomeTitle: 'Welcome to the Roadmap',
+    welcomeSubtitle: 'Manage all your projects in one place with advanced planning and tracking tools',
+    newProject: 'New Project',
+    completedProjects: 'Completed Projects',
+    inPlanning: 'In Planning',
+    totalProjects: 'Total Projects',
+    
+    // Roadmap
+    yearlyRoadmap: 'Yearly Roadmap',
+    chronologicalView: 'Chronological view of all projects for 2025',
+    filter: 'Filter',
+    export: 'Export',
+    legend: 'Legend',
+    
+    // Filter
+    filterAndSearch: 'Filter & Search',
+    clearFilters: 'Clear Filters',
+    projectsShown: 'Projects Shown',
+    searchProjects: 'Search projects...',
+    allStatuses: 'All Statuses',
+    allMonths: 'All Months',
+    allYears: 'All Years',
+    status: 'Status',
+    month: 'Month',
+    year: 'Year',
+    active: 'Active',
+    completed: 'Completed',
+    
+    // Status
+    activeStatus: 'Active',
+    completedStatus: 'Completed',
+    pendingStatus: 'Pending',
+    planningStatus: 'Planning',
+    holdStatus: 'On Hold',
+    delayedStatus: 'Delayed',
+    
+    // Priority
+    high: 'High',
+    medium: 'Medium',
+    low: 'Low',
+    
+    // Modal
+    projectDescription: 'Project Description',
+    dates: 'Dates',
+    progress: 'Progress',
+    teamMembers: 'Team Members',
+    tasks: 'Tasks',
+    tags: 'Tags',
+    startDate: 'Start',
+    endDate: 'End',
+    
+    // Months
+    months: [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ],
+    
+    // Theme
+    switchToLight: 'Switch to Light Mode',
+    switchToDark: 'Switch to Dark Mode',
+  }
+};
+
+export const useTranslation = () => {
+  const { language, setLanguage } = useProjects();
+  
+  const t = (key: string): string => {
+    const keys = key.split('.');
+    let value: any = translations[language];
+    
+    for (const k of keys) {
+      value = value?.[k];
+    }
+    
+    return value || key;
+  };
+  
+  const formatDate = (date: Date): string => {
+    if (language === 'he') {
+      // Hebrew: DD/MM/YYYY
+      return format(date, 'dd/MM/yyyy', { locale: he });
+    } else {
+      // English: MM/DD/YYYY
+      return format(date, 'MM/dd/yyyy');
+    }
+  };
+  
+  const formatShortDate = (date: Date): string => {
+    if (language === 'he') {
+      return format(date, 'dd/MM');
+    } else {
+      return format(date, 'MM/dd');
+    }
+  };
+  
+  const getMonths = (): string[] => {
+    return translations[language].months;
+  };
+  
+  const toggleLanguage = () => {
+    setLanguage(language === 'he' ? 'en' : 'he');
+  };
+  
+  const isRTL = language === 'he';
+  
+  return {
+    t,
+    language,
+    setLanguage,
+    toggleLanguage,
+    formatDate,
+    formatShortDate,
+    getMonths,
+    isRTL,
+  };
+};
