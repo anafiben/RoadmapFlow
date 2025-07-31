@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useModalStore } from '@/store/modalStore';
+import { useDebounceCallback } from '@/hooks/useDebounce';
 import { getStatusConfig } from '@/utils/statusConfig';
 import type { Status } from '@/types';
 
@@ -23,6 +24,11 @@ export default function FilterControls() {
   const { t, getMonths, isRTL } = useTranslation();
   const { openExportModal, openImportModal } = useModalStore();
   const months = getMonths().map((label, index) => ({ value: index, label }));
+
+  // Debounced search to improve performance
+  const debouncedSearch = useDebounceCallback((value: string) => {
+    setFilter('search', value || null);
+  }, 300);
 
   const handleStatusFilter = (status: string) => {
     setFilters({
@@ -108,7 +114,7 @@ export default function FilterControls() {
           <Input
             placeholder={t('searchProjects')}
             value={filters.search || ''}
-            onChange={handleSearchChange}
+            onChange={(e) => debouncedSearch(e.target.value)}
             className={`${isRTL ? 'pr-10' : 'pl-10'} bg-surface-200/50 border-surface-300/50 text-slate-200 placeholder:text-slate-400`}
           />
         </div>

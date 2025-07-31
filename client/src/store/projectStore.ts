@@ -22,6 +22,10 @@ interface ProjectStore {
   viewMode: ViewMode;
   zoomLevel: number;
   
+  // Performance cache (private)
+  _lastCacheKey?: string;
+  _cachedFilteredProjects?: IProject[];
+  
   // Actions
   addProject: (project: IProject) => void;
   updateProject: (id: string, updates: Partial<IProject>) => void;
@@ -97,9 +101,24 @@ export const useProjectStore = create<ProjectStore>()(
       
       setZoomLevel: (level) => set({ zoomLevel: Math.max(50, Math.min(150, level)) }),
 
-      // Computed getters
+      // Computed getters with memoization
       getFilteredProjects: () => {
-        const { projects, filters, currentYear } = get();
+        const state = get();
+        const { projects, filters, currentYear } = state;
+        
+        // Create a cache key based on filters and projects
+        const cacheKey = JSON.stringify({ 
+          filters, 
+          currentYear, 
+          projectsLength: projects.length,
+          lastUpdated: Math.max(...projects.map(p => p.updatedAt?.getTime() || 0))
+        });
+        
+        // Simple memoization - in production, consider using a more robust solution
+        if (state._lastCacheKey === cacheKey && state._cachedFilteredProjects) {
+          return state._cachedFilteredProjects;
+        }
+        
         let filtered = [...projects];
 
         // Filter by search term
@@ -141,6 +160,8 @@ export const useProjectStore = create<ProjectStore>()(
           });
         }
 
+        // Cache the result
+        set({ _lastCacheKey: cacheKey, _cachedFilteredProjects: filtered });
         return filtered;
       },
 
