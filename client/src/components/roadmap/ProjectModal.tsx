@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
-import { X, Calendar, Clock, User, CheckCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Calendar, Clock, User, CheckCircle, Edit2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useModalStore } from '@/store/modalStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useToast } from '@/hooks/use-toast';
+import { useProjects } from '@/hooks/useProjects';
 import { getStatusConfig } from '@/utils/statusConfig';
 import type { IProject } from '@/types';
 
@@ -14,11 +16,42 @@ interface ProjectModalProps {
 const ProjectModalContent = ({ project }: ProjectModalProps) => {
   const statusConfig = getStatusConfig(project.status);
   const { t, formatDate, formatShortDate, isRTL } = useTranslation();
+  const { openEditProjectModal, openDeleteModal, closeProjectModal } = useModalStore();
+
+  const handleEdit = () => {
+    closeProjectModal();
+    openEditProjectModal(project);
+  };
+
+  const handleDelete = () => {
+    closeProjectModal();
+    openDeleteModal(project);
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="space-y-3">
+        {/* Action Buttons */}
+        <div className={`flex items-center gap-2 ${isRTL ? 'justify-start' : 'justify-end'}`}>
+          <Button
+            onClick={handleEdit}
+            size="sm"
+            className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2"
+          >
+            <Edit2 className="w-4 h-4" />
+            {isRTL ? 'ערוך' : 'Edit'}
+          </Button>
+          <Button
+            onClick={handleDelete}
+            size="sm"
+            variant="destructive"
+            className="flex items-center gap-2"
+          >
+            <Trash2 className="w-4 h-4" />
+            {isRTL ? 'מחק' : 'Delete'}
+          </Button>
+        </div>
         <div className="flex items-center gap-3">
           <div 
             className="w-4 h-4 rounded-full"
@@ -186,8 +219,24 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
 };
 
 export default function ProjectModal() {
-  const { isOpen, selectedProject, closeModal } = useModalStore();
-  const { isRTL } = useTranslation();
+  const { 
+    isProjectModalOpen: isOpen, 
+    selectedProject, 
+    closeProjectModal: closeModal,
+    isDeleteModalOpen,
+    deletingProject,
+    closeDeleteModal,
+    openDeleteModal,
+    isEditProjectModalOpen,
+    editingProject,
+    closeEditProjectModal,
+    isAddProjectModalOpen,
+    closeAddProjectModal
+  } = useModalStore();
+  const { deleteProject } = useProjects();
+  const { t, isRTL } = useTranslation();
+  const { toast } = useToast();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -235,9 +284,37 @@ export default function ProjectModal() {
     };
   }, [isOpen, closeModal]);
 
+  const handleConfirmDelete = async () => {
+    if (!deletingProject) return;
+    
+    setIsDeleting(true);
+    try {
+      deleteProject(deletingProject.id);
+      
+      toast({
+        title: isRTL ? 'פרויקט נמחק בהצלחה' : 'Project deleted successfully',
+        description: isRTL ? 
+          `פרויקט ${deletingProject.title.hebrew} נמחק בהצלחה` : 
+          `Project ${deletingProject.title.english} has been deleted successfully`,
+      });
+      
+      closeDeleteModal();
+    } catch (error) {
+      toast({
+        title: isRTL ? 'שגיאה במחיקת פרויקט' : 'Error deleting project',
+        description: isRTL ? 'אירעה שגיאה בעת מחיקת הפרויקט' : 'An error occurred while deleting the project',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (!isOpen || !selectedProject) return null;
 
   return (
+    <>
+      {/* Project Details Modal */}
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={closeModal}
@@ -268,5 +345,8 @@ export default function ProjectModal() {
         </div>
       </div>
     </div>
+    
+    {/* Modals */}
+    </>
   );
 }

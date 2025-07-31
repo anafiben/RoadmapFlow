@@ -5,7 +5,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import ProjectModal from "@/components/roadmap/ProjectModal";
+import AddProjectModal from "@/components/modals/AddProjectModal";
+import EditProjectModal from "@/components/modals/EditProjectModal";
+import DeleteConfirmModal from "@/components/modals/DeleteConfirmModal";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useModalStore } from "@/store/modalStore";
+import { useProjects } from "@/hooks/useProjects";
+import { useToast } from "@/hooks/use-toast";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import Roadmap from "@/pages/Roadmap";
@@ -22,18 +28,72 @@ function Router() {
 }
 
 function AppContent() {
-  const { isRTL } = useTranslation();
+  const { isRTL, t } = useTranslation();
+  const { 
+    isAddProjectModalOpen,
+    closeAddProjectModal,
+    isEditProjectModalOpen,
+    editingProject,
+    closeEditProjectModal,
+    isDeleteModalOpen,
+    deletingProject,
+    closeDeleteModal
+  } = useModalStore();
+  const { deleteProject } = useProjects();
+  const { toast } = useToast();
   
   useEffect(() => {
     document.documentElement.dir = isRTL ? 'rtl' : 'ltr';
     document.documentElement.lang = isRTL ? 'he' : 'en';
   }, [isRTL]);
 
+  const handleConfirmDelete = async () => {
+    if (!deletingProject) return;
+    
+    try {
+      deleteProject(deletingProject.id);
+      
+      toast({
+        title: isRTL ? 'פרויקט נמחק בהצלחה' : 'Project deleted successfully',
+        description: isRTL ? 
+          `פרויקט ${deletingProject.title.hebrew} נמחק בהצלחה` : 
+          `Project ${deletingProject.title.english} has been deleted successfully`,
+      });
+      
+      closeDeleteModal();
+    } catch (error) {
+      toast({
+        title: isRTL ? 'שגיאה במחיקת פרויקט' : 'Error deleting project',
+        description: isRTL ? 'אירעה שגיאה בעת מחיקת הפרויקט' : 'An error occurred while deleting the project',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
     <div className={`min-h-screen bg-gradient-dark custom-scrollbar ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
       <Toaster />
       <Router />
       <ProjectModal />
+      
+      {/* CRUD Modals */}
+      <AddProjectModal 
+        isOpen={isAddProjectModalOpen}
+        onClose={closeAddProjectModal}
+      />
+      
+      <EditProjectModal
+        isOpen={isEditProjectModalOpen}
+        project={editingProject}
+        onClose={closeEditProjectModal}
+      />
+      
+      <DeleteConfirmModal
+        isOpen={isDeleteModalOpen}
+        project={deletingProject}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeDeleteModal}
+      />
     </div>
   );
 }

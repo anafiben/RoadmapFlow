@@ -2,10 +2,12 @@ import { Bell, Settings, Map, LayoutDashboard, Folder, Calendar, Users, Plus, Mo
 import { Button } from '@/components/ui/button';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useModalStore } from '@/store/modalStore';
 
 export default function Header() {
   const { stats, theme, toggleTheme } = useProjects();
   const { t, language, toggleLanguage, isRTL } = useTranslation();
+  const { openAddProjectModal } = useModalStore();
 
   return (
     <header className="bg-surface-100/50 backdrop-blur-sm border-b border-surface-200/50 sticky top-0 z-50">
@@ -48,6 +50,13 @@ export default function Header() {
           
           {/* User Menu */}
           <div className="flex items-center gap-3">
+            <Button 
+              onClick={openAddProjectModal}
+              className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              {t('newProject')}
+            </Button>
             <Button variant="ghost" size="sm" className="p-2 text-slate-400 hover:text-slate-200">
               <Bell className="w-5 h-5" />
             </Button>

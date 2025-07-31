@@ -23,6 +23,14 @@ const translations = {
     inPlanning: 'בתכנון',
     totalProjects: 'סה״כ פרויקטים',
     
+    // Form Actions
+    save: 'שמור',
+    cancel: 'ביטול',
+    create: 'צור',
+    update: 'עדכן',
+    delete: 'מחק',
+    edit: 'ערוך',
+    
     // Roadmap
     yearlyRoadmap: 'מפת דרכים שנתית',
     chronologicalView: 'תצוגה כרונולוגית של כל הפרויקטים לשנת 2025',
@@ -96,6 +104,14 @@ const translations = {
     completedProjects: 'Completed Projects',
     inPlanning: 'In Planning',
     totalProjects: 'Total Projects',
+    
+    // Form Actions
+    save: 'Save',
+    cancel: 'Cancel',
+    create: 'Create',
+    update: 'Update',
+    delete: 'Delete',
+    edit: 'Edit',
     
     // Roadmap
     yearlyRoadmap: 'Yearly Roadmap',
