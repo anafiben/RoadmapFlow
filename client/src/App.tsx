@@ -10,9 +10,11 @@ import EditProjectModal from "@/components/modals/EditProjectModal";
 import DeleteConfirmModal from "@/components/modals/DeleteConfirmModal";
 import ExportModal from "@/components/export/ExportModal";
 import ImportModal from "@/components/import/ImportModal";
+import ErrorBoundary from "@/components/common/ErrorBoundary";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useModalStore } from "@/store/modalStore";
 import { useProjects } from "@/hooks/useProjects";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useToast } from "@/hooks/use-toast";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
@@ -45,6 +47,9 @@ function AppContent() {
     isImportModalOpen,
     closeImportModal
   } = useModalStore();
+  
+  // Initialize keyboard shortcuts
+  useKeyboardShortcuts();
   const { deleteProject } = useProjects();
   const { toast } = useToast();
   
@@ -114,14 +119,15 @@ function AppContent() {
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AppContent />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <AppContent />
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
-
-export default App;

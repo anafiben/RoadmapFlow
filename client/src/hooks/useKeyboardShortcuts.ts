@@ -10,7 +10,7 @@ export const useKeyboardShortcuts = () => {
       const activeElement = document.activeElement as HTMLElement;
       const isTyping = activeElement?.tagName === 'INPUT' || 
                       activeElement?.tagName === 'TEXTAREA' || 
-                      activeElement?.contentEditable === 'true';
+                      (activeElement as HTMLElement)?.contentEditable === 'true';
 
       // ESC - Close all modals
       if (event.key === 'Escape') {

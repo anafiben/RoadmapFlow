@@ -35,21 +35,23 @@ const translations = {
     import: 'ייבא',
     importProjects: 'ייבא פרויקטים',
     exportProjects: 'ייצא פרויקטים',
-    export: 'ייצא',
     
     // Common Actions
     actions: 'פעולות',
+    export: 'ייצוא',
     
     // Roadmap
     yearlyRoadmap: 'מפת דרכים שנתית',
     chronologicalView: 'תצוגה כרונולוגית של כל הפרויקטים לשנת 2025',
     filter: 'סינון',
-    export: 'ייצוא',
     legend: 'מקרא',
     
     // Filter
     filterAndSearch: 'סינון וחיפוש',
     clearFilters: 'נקה סינונים',
+    noProjectsFound: 'לא נמצאו פרויקטים',
+    comments: 'הערות',
+    decisions: 'החלטות',
     projectsShown: 'פרויקטים מוצגים',
     searchProjects: 'חיפוש פרויקטים...',
     allStatuses: 'כל הסטטוסים',
@@ -126,21 +128,23 @@ const translations = {
     import: 'Import',
     importProjects: 'Import Projects',
     exportProjects: 'Export Projects',
-    export: 'Export',
     
     // Common Actions
     actions: 'Actions',
+    export: 'Export',
     
     // Roadmap
     yearlyRoadmap: 'Yearly Roadmap',
     chronologicalView: 'Chronological view of all projects for 2025',
     filter: 'Filter',
-    export: 'Export',
     legend: 'Legend',
     
     // Filter
     filterAndSearch: 'Filter & Search',
     clearFilters: 'Clear Filters',
+    noProjectsFound: 'No projects found',
+    comments: 'Comments',
+    decisions: 'Decisions',
     projectsShown: 'Projects Shown',
     searchProjects: 'Search projects...',
     allStatuses: 'All Statuses',

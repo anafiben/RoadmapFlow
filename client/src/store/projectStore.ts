@@ -111,7 +111,7 @@ export const useProjectStore = create<ProjectStore>()(
           filters, 
           currentYear, 
           projectsLength: projects.length,
-          lastUpdated: Math.max(...projects.map(p => p.updatedAt?.getTime() || 0))
+          lastUpdated: Math.max(...projects.map(p => p.updatedAt instanceof Date ? p.updatedAt.getTime() : 0))
         });
         
         // Simple memoization - in production, consider using a more robust solution

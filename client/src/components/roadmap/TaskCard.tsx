@@ -29,10 +29,17 @@ export default function TaskCard({ task, projectId, isConnected = false, isLast 
   const getTaskSpan = () => {
     if (!task.startDate || !task.endDate) return 1;
     
-    const startMonth = task.startDate.getMonth();
-    const endMonth = task.endDate.getMonth();
-    const startYear = task.startDate.getFullYear();
-    const endYear = task.endDate.getFullYear();
+    const startDate = task.startDate instanceof Date ? task.startDate : new Date(task.startDate);
+    const endDate = task.endDate instanceof Date ? task.endDate : new Date(task.endDate);
+    
+    if (!startDate || isNaN(startDate.getTime()) || !endDate || isNaN(endDate.getTime())) {
+      return 1;
+    }
+    
+    const startMonth = startDate.getMonth();
+    const endMonth = endDate.getMonth();
+    const startYear = startDate.getFullYear();
+    const endYear = endDate.getFullYear();
     
     const monthDiff = (endYear - startYear) * 12 + (endMonth - startMonth) + 1;
     return Math.max(1, monthDiff);

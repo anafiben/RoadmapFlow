@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { X, Calendar, Clock, User, CheckCircle, Edit2, Trash2 } from 'lucide-react';
+import { X, Calendar, Clock, User, CheckCircle, Edit2, Trash2, MessageSquare, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useModalStore } from '@/store/modalStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useToast } from '@/hooks/use-toast';
 import { useProjects } from '@/hooks/useProjects';
+import { useComments } from '@/hooks/useComments';
 import { getStatusConfig } from '@/utils/statusConfig';
+import CommentsSection from '@/components/comments/CommentsSection';
+import DecisionLog from '@/components/decisions/DecisionLog';
 import type { IProject } from '@/types';
 
 interface ProjectModalProps {
@@ -17,6 +20,12 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
   const statusConfig = getStatusConfig(project.status);
   const { t, formatDate, formatShortDate, isRTL } = useTranslation();
   const { openEditProjectModal, openDeleteModal, closeProjectModal } = useModalStore();
+  const { getUnreadCount, getDecisionsByProject } = useComments();
+  const [showComments, setShowComments] = useState(false);
+  const [showDecisions, setShowDecisions] = useState(false);
+  
+  const unreadCommentsCount = getUnreadCount(project.id);
+  const decisionsCount = getDecisionsByProject(project.id).length;
 
   const handleEdit = () => {
     closeProjectModal();
@@ -41,6 +50,32 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
           >
             <Edit2 className="w-4 h-4" />
             {isRTL ? 'ערוך' : 'Edit'}
+          </Button>
+          <Button
+            onClick={() => setShowComments(true)}
+            size="sm"
+            className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2 relative"
+          >
+            <MessageSquare className="w-4 h-4" />
+            {isRTL ? 'הערות' : 'Comments'}
+            {unreadCommentsCount > 0 && (
+              <span className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs text-white font-bold">
+                {unreadCommentsCount}
+              </span>
+            )}
+          </Button>
+          <Button
+            onClick={() => setShowDecisions(true)}
+            size="sm"
+            className="bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-2"
+          >
+            <Settings className="w-4 h-4" />
+            {isRTL ? 'החלטות' : 'Decisions'}
+            {decisionsCount > 0 && (
+              <span className="bg-purple-800/50 text-purple-200 text-xs px-1.5 py-0.5 rounded-full ml-1">
+                {decisionsCount}
+              </span>
+            )}
           </Button>
           <Button
             onClick={handleDelete}
@@ -214,6 +249,20 @@ const ProjectModalContent = ({ project }: ProjectModalProps) => {
           </div>
         </div>
       )}
+      
+      {/* Comments Section */}
+      <CommentsSection
+        project={project}
+        isOpen={showComments}
+        onClose={() => setShowComments(false)}
+      />
+      
+      {/* Decision Log */}
+      <DecisionLog
+        project={project}
+        isOpen={showDecisions}
+        onClose={() => setShowDecisions(false)}
+      />
     </div>
   );
 };
