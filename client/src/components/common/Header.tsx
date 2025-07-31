@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useModalStore } from '@/store/modalStore';
+import ViewModeSelector from '@/components/common/ViewModeSelector';
 
 export default function Header() {
   const { stats, theme, toggleTheme } = useProjects();
@@ -47,6 +48,9 @@ export default function Header() {
               {t('team')}
             </a>
           </nav>
+          
+          {/* View Mode Selector */}
+          <ViewModeSelector />
           
           {/* User Menu */}
           <div className="flex items-center gap-3">

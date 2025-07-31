@@ -7,9 +7,11 @@ import type { IProject } from '@/types';
 
 interface ProjectRowProps {
   project: IProject;
+  viewMode?: 'year' | 'quarter' | 'multi-year' | 'list';
+  monthsToShow?: number;
 }
 
-export default function ProjectRow({ project }: ProjectRowProps) {
+export default function ProjectRow({ project, viewMode = 'year', monthsToShow = 12 }: ProjectRowProps) {
   const statusConfig = getStatusConfig(project.status);
   const { openProjectModal } = useModalStore();
   const { isRTL } = useTranslation();
@@ -43,7 +45,7 @@ export default function ProjectRow({ project }: ProjectRowProps) {
       </div>
 
       {/* Month Cells */}
-      {Array.from({ length: 12 }, (_, monthIndex) => {
+      {Array.from({ length: monthsToShow }, (_, monthIndex) => {
         const monthTasks = getTasksForMonth(project.tasks, monthIndex);
         const tasksStartingThisMonth = project.tasks.filter(task => {
           const { startMonth } = getTaskMonthPosition(task);

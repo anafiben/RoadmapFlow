@@ -14,6 +14,8 @@ export const useProjects = () => {
     language: store.language,
     theme: store.theme,
     currentYear: store.currentYear,
+    viewMode: store.viewMode,
+    zoomLevel: store.zoomLevel,
     
     // Actions
     addProject: store.addProject,
@@ -25,6 +27,8 @@ export const useProjects = () => {
     setLanguage: store.setLanguage,
     toggleTheme: store.toggleTheme,
     setCurrentYear: store.setCurrentYear,
+    setViewMode: store.setViewMode,
+    setZoomLevel: store.setZoomLevel,
   };
 };
 

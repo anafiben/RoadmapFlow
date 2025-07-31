@@ -3,6 +3,8 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { IProject, Status } from '@/types';
 import { initialProjects } from '@/data/initialProjects';
 
+export type ViewMode = 'year' | 'quarter' | 'multi-year' | 'list';
+
 interface ProjectFilters {
   status?: Status | null;
   month?: number | null;
@@ -17,6 +19,8 @@ interface ProjectStore {
   language: 'he' | 'en';
   theme: 'dark' | 'light';
   currentYear: number;
+  viewMode: ViewMode;
+  zoomLevel: number;
   
   // Actions
   addProject: (project: IProject) => void;
@@ -28,6 +32,8 @@ interface ProjectStore {
   setLanguage: (language: 'he' | 'en') => void;
   toggleTheme: () => void;
   setCurrentYear: (year: number) => void;
+  setViewMode: (mode: ViewMode) => void;
+  setZoomLevel: (level: number) => void;
   
   // Computed getters
   getFilteredProjects: () => IProject[];
@@ -51,6 +57,8 @@ export const useProjectStore = create<ProjectStore>()(
       language: 'he',
       theme: 'dark',
       currentYear: new Date().getFullYear(),
+      viewMode: 'year',
+      zoomLevel: 100,
 
       // Actions
       addProject: (project) => set((state) => ({ 
@@ -84,6 +92,10 @@ export const useProjectStore = create<ProjectStore>()(
       })),
 
       setCurrentYear: (year) => set({ currentYear: year }),
+      
+      setViewMode: (mode) => set({ viewMode: mode }),
+      
+      setZoomLevel: (level) => set({ zoomLevel: Math.max(50, Math.min(150, level)) }),
 
       // Computed getters
       getFilteredProjects: () => {

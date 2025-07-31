@@ -35,6 +35,10 @@ const translations = {
     import: 'ייבא',
     importProjects: 'ייבא פרויקטים',
     exportProjects: 'ייצא פרויקטים',
+    export: 'ייצא',
+    
+    // Common Actions
+    actions: 'פעולות',
     
     // Roadmap
     yearlyRoadmap: 'מפת דרכים שנתית',
@@ -122,6 +126,10 @@ const translations = {
     import: 'Import',
     importProjects: 'Import Projects',
     exportProjects: 'Export Projects',
+    export: 'Export',
+    
+    // Common Actions
+    actions: 'Actions',
     
     // Roadmap
     yearlyRoadmap: 'Yearly Roadmap',
