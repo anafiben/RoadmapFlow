@@ -1,0 +1,63 @@
+/* Roadmap Grid Styles */
+.roadmap-grid {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.3) rgba(51, 65, 85, 0.1);
+}
+
+.roadmap-grid::-webkit-scrollbar {
+  height: 8px;
+}
+
+.roadmap-grid::-webkit-scrollbar-track {
+  background: rgba(51, 65, 85, 0.1);
+  border-radius: 4px;
+}
+
+.roadmap-grid::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.3);
+  border-radius: 4px;
+}
+
+.roadmap-grid::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.5);
+}
+
+/* Grid cell transitions */
+.roadmap-cell {
+  transition: all 0.2s ease-in-out;
+}
+
+.roadmap-cell:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Project row styling */
+.project-row-name {
+  position: sticky;
+  right: 0;
+  background: rgba(30, 41, 59, 0.9);
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+
+/* Month header styling */
+.month-header {
+  background: rgba(51, 65, 85, 0.8);
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+}
+
+/* RTL Grid adjustments */
+.rtl-grid {
+  direction: rtl;
+}
+
+.rtl-grid .project-row-name {
+  text-align: right;
+  right: 0;
+  left: auto;
+}

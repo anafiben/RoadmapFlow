@@ -24,17 +24,17 @@ export default function Header() {
           
           {/* Navigation */}
           <nav className="hidden md:flex items-center gap-6">
-            <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
+            <a href="/" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <LayoutDashboard className="w-4 h-4" />
               לוח בקרה
+            </a>
+            <a href="/roadmap" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
+              <Calendar className="w-4 h-4" />
+              מפת דרכים
             </a>
             <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Folder className="w-4 h-4" />
               פרויקטים
-            </a>
-            <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
-              לוח זמנים
             </a>
             <a href="#" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Users className="w-4 h-4" />
