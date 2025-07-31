@@ -1,4 +1,6 @@
 import { getStatusConfig } from '@/utils/statusConfig';
+import { getTasksForMonth, getTaskMonthPosition } from '@/utils/dateUtils';
+import TaskCard from './TaskCard';
 import type { IProject } from '@/types';
 
 interface ProjectRowProps {
@@ -34,14 +36,36 @@ export default function ProjectRow({ project }: ProjectRowProps) {
       </div>
 
       {/* Month Cells */}
-      {Array.from({ length: 12 }, (_, index) => (
-        <div 
-          key={index}
-          className="roadmap-cell p-4 border-b border-surface-200/50 border-r border-surface-200/50 bg-surface-50/10 hover:bg-surface-100/20 transition-colors min-h-[100px]"
-        >
-          {/* Empty cells for now - tasks will be added later */}
-        </div>
-      ))}
+      {Array.from({ length: 12 }, (_, monthIndex) => {
+        const monthTasks = getTasksForMonth(project.tasks, monthIndex);
+        const tasksStartingThisMonth = project.tasks.filter(task => {
+          const { startMonth } = getTaskMonthPosition(task);
+          return startMonth === monthIndex;
+        });
+
+        return (
+          <div 
+            key={monthIndex}
+            className="roadmap-cell p-2 border-b border-surface-200/50 border-r border-surface-200/50 bg-surface-50/10 hover:bg-surface-100/20 transition-colors min-h-[100px] relative"
+          >
+            <div className="flex flex-col gap-1">
+              {tasksStartingThisMonth.map((task, taskIndex) => {
+                const isConnected = taskIndex < tasksStartingThisMonth.length - 1;
+                const isLast = taskIndex === tasksStartingThisMonth.length - 1;
+                
+                return (
+                  <TaskCard 
+                    key={task.id}
+                    task={task}
+                    isConnected={isConnected}
+                    isLast={isLast}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </>
   );
 }

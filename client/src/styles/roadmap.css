@@ -26,11 +26,22 @@
 /* Grid cell transitions */
 .roadmap-cell {
   transition: all 0.2s ease-in-out;
+  overflow: visible;
 }
 
 .roadmap-cell:hover {
   background-color: rgba(59, 130, 246, 0.1);
   border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Task card animations */
+.task-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.task-card:hover {
+  transform: scale(1.02);
+  z-index: 20;
 }
 
 /* Project row styling */
