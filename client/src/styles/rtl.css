@@ -1,0 +1,54 @@
+/* RTL-specific styles */
+.rtl-container {
+  direction: rtl;
+  text-align: right;
+}
+
+.rtl-flex-reverse {
+  flex-direction: row-reverse;
+}
+
+.rtl-space-reverse > * + * {
+  margin-right: 0.5rem;
+  margin-left: 0;
+}
+
+.rtl-text-right {
+  text-align: right;
+}
+
+.rtl-border-right {
+  border-right-width: 1px;
+  border-left-width: 0;
+}
+
+.rtl-padding-right {
+  padding-right: 1rem;
+  padding-left: 0;
+}
+
+.rtl-margin-right {
+  margin-right: 1rem;
+  margin-left: 0;
+}
+
+/* Icon adjustments for RTL */
+.rtl-icon-flip {
+  transform: scaleX(-1);
+}
+
+/* Form adjustments for RTL */
+.rtl-form input,
+.rtl-form textarea {
+  text-align: right;
+  direction: rtl;
+}
+
+/* Navigation adjustments */
+.rtl-nav {
+  direction: rtl;
+}
+
+.rtl-nav ul {
+  flex-direction: row-reverse;
+}
