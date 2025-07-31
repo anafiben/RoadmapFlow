@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { IProject, Status } from '@/types';
+import { IProject, IRisk, IMilestone, Status } from '@/types';
 import { initialProjects } from '@/data/initialProjects';
 
 export type ViewMode = 'year' | 'quarter' | 'multi-year' | 'list';
@@ -38,6 +38,16 @@ interface ProjectStore {
   setCurrentYear: (year: number) => void;
   setViewMode: (mode: ViewMode) => void;
   setZoomLevel: (level: number) => void;
+  
+  // Risk management
+  addRisk: (projectId: string, risk: Omit<IRisk, 'id' | 'projectId' | 'createdAt' | 'updatedAt'>) => void;
+  updateRisk: (projectId: string, riskId: string, updates: Partial<IRisk>) => void;
+  deleteRisk: (projectId: string, riskId: string) => void;
+  
+  // Milestone management
+  addMilestone: (projectId: string, milestone: Omit<IMilestone, 'id' | 'projectId' | 'createdAt' | 'updatedAt'>) => void;
+  updateMilestone: (projectId: string, milestoneId: string, updates: Partial<IMilestone>) => void;
+  deleteMilestone: (projectId: string, milestoneId: string) => void;
   
   // Computed getters
   getFilteredProjects: () => IProject[];
@@ -100,6 +110,102 @@ export const useProjectStore = create<ProjectStore>()(
       setViewMode: (mode) => set({ viewMode: mode }),
       
       setZoomLevel: (level) => set({ zoomLevel: Math.max(50, Math.min(150, level)) }),
+
+      // Risk management
+      addRisk: (projectId, riskData) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === projectId 
+            ? { 
+                ...p, 
+                risks: [
+                  ...(p.risks || []), 
+                  {
+                    ...riskData,
+                    id: crypto.randomUUID(),
+                    projectId,
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                  }
+                ],
+                updatedAt: new Date()
+              }
+            : p
+        )
+      })),
+
+      updateRisk: (projectId, riskId, updates) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === projectId 
+            ? { 
+                ...p, 
+                risks: p.risks?.map(r => 
+                  r.id === riskId ? { ...r, ...updates, updatedAt: new Date() } : r
+                ) || [],
+                updatedAt: new Date()
+              }
+            : p
+        )
+      })),
+
+      deleteRisk: (projectId, riskId) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === projectId 
+            ? { 
+                ...p, 
+                risks: p.risks?.filter(r => r.id !== riskId) || [],
+                updatedAt: new Date()
+              }
+            : p
+        )
+      })),
+
+      // Milestone management
+      addMilestone: (projectId, milestoneData) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === projectId 
+            ? { 
+                ...p, 
+                milestones: [
+                  ...(p.milestones || []), 
+                  {
+                    ...milestoneData,
+                    id: crypto.randomUUID(),
+                    projectId,
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                  }
+                ],
+                updatedAt: new Date()
+              }
+            : p
+        )
+      })),
+
+      updateMilestone: (projectId, milestoneId, updates) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === projectId 
+            ? { 
+                ...p, 
+                milestones: p.milestones?.map(m => 
+                  m.id === milestoneId ? { ...m, ...updates, updatedAt: new Date() } : m
+                ) || [],
+                updatedAt: new Date()
+              }
+            : p
+        )
+      })),
+
+      deleteMilestone: (projectId, milestoneId) => set((state) => ({
+        projects: state.projects.map(p => 
+          p.id === projectId 
+            ? { 
+                ...p, 
+                milestones: p.milestones?.filter(m => m.id !== milestoneId) || [],
+                updatedAt: new Date()
+              }
+            : p
+        )
+      })),
 
       // Computed getters with memoization
       getFilteredProjects: () => {

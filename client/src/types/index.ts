@@ -20,6 +20,45 @@ export interface ITask {
   updatedAt: Date;
 }
 
+export interface IRisk {
+  id: string;
+  projectId: string;
+  title: BilingualText;
+  description: BilingualText;
+  category: 'technical' | 'financial' | 'schedule' | 'resource' | 'external' | 'quality';
+  probability: 'low' | 'medium' | 'high' | 'very-high';
+  impact: 'low' | 'medium' | 'high' | 'critical';
+  status: 'identified' | 'analyzing' | 'mitigating' | 'monitoring' | 'closed';
+  riskScore: number; // calculated from probability x impact
+  mitigationPlan?: BilingualText;
+  contingencyPlan?: BilingualText;
+  owner?: string;
+  identifiedDate: Date;
+  targetResolutionDate?: Date;
+  actualResolutionDate?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IMilestone {
+  id: string;
+  projectId: string;
+  title: BilingualText;
+  description?: BilingualText;
+  targetDate: Date;
+  actualDate?: Date;
+  status: 'pending' | 'in-progress' | 'completed' | 'delayed' | 'cancelled';
+  priority: Priority;
+  type: 'deliverable' | 'review' | 'approval' | 'launch' | 'decision' | 'checkpoint';
+  dependencies?: string[]; // Other milestone IDs
+  completionCriteria?: BilingualText;
+  deliverables?: string[];
+  responsibleTeam?: string[];
+  percentComplete: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface IProject {
   id: string;
   reqNumber: string;
@@ -35,6 +74,9 @@ export interface IProject {
   updatedAt: Date;
   teamMembers?: string[];
   progress?: number;
+  risks?: IRisk[];
+  milestones?: IMilestone[];
+  riskLevel?: 'low' | 'medium' | 'high' | 'critical'; // calculated from active risks
 }
 
 export interface StatusConfig {

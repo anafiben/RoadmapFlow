@@ -1,18 +1,33 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Folder, CheckCircle, Clock, Users } from 'lucide-react';
+import { Plus, Folder, CheckCircle, Clock, Users, AlertTriangle, Flag } from 'lucide-react';
 import Header from '@/components/common/Header';
 import StatsCard from '@/components/roadmap/StatsCard';
 import ProjectCard from '@/components/roadmap/ProjectCard';
 import DeadlinesList from '@/components/roadmap/DeadlinesList';
 import TeamActivity from '@/components/roadmap/TeamActivity';
 import QuickActions from '@/components/roadmap/QuickActions';
+import RiskWidget from '@/components/dashboard/RiskWidget';
+import MilestoneWidget from '@/components/dashboard/MilestoneWidget';
+import HighRiskAlert from '@/components/dashboard/HighRiskAlert';
+import RiskMatrix from '@/components/risk/RiskMatrix';
+import MilestoneTimeline from '@/components/milestones/MilestoneTimeline';
+import RiskDetailsModal from '@/components/risk/RiskDetailsModal';
+import MilestoneDetailsModal from '@/components/milestones/MilestoneDetailsModal';
 import { useProjects } from '@/hooks/useProjects';
 import { useProjectStore } from '@/store/projectStore';
+import { IRisk, IMilestone } from '@/types';
 
 export default function Dashboard() {
   const { filteredProjects, stats } = useProjects();
+  const { addRisk, updateRisk, deleteRisk, addMilestone, updateMilestone, deleteMilestone } = useProjectStore();
+  
+  // Modal states
+  const [selectedRisk, setSelectedRisk] = useState<IRisk | null>(null);
+  const [selectedMilestone, setSelectedMilestone] = useState<IMilestone | null>(null);
+  const [showRiskMatrix, setShowRiskMatrix] = useState(false);
+  const [showMilestoneTimeline, setShowMilestoneTimeline] = useState(false);
 
   const handleCreateProject = () => {
     console.log('Create project');
@@ -32,6 +47,10 @@ export default function Dashboard() {
 
   // Use filtered projects from store  
   const displayProjects = filteredProjects.slice(0, 3); // Show first 3 projects
+  
+  // Aggregate risks and milestones from all projects
+  const allRisks = filteredProjects.flatMap(p => p.risks || []);
+  const allMilestones = filteredProjects.flatMap(p => p.milestones || []);
 
   const mockDeadlines = [
     {
@@ -135,6 +154,33 @@ export default function Dashboard() {
             </div>
           </Card>
         </div>
+
+        {/* Risk and Milestone Alert */}
+        {allRisks.filter(r => r.riskScore >= 8 && r.status !== 'closed').length > 0 && (
+          <div className="mb-8">
+            <HighRiskAlert 
+              risks={allRisks}
+              onViewRisk={setSelectedRisk}
+              onDismiss={() => console.log('Risk alert dismissed')}
+            />
+          </div>
+        )}
+        
+        {/* Risk and Milestone Management */}
+        <div className="mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RiskWidget 
+              risks={allRisks}
+              onViewAll={() => setShowRiskMatrix(true)}
+              onViewRisk={setSelectedRisk}
+            />
+            <MilestoneWidget 
+              milestones={allMilestones}
+              onViewAll={() => setShowMilestoneTimeline(true)}
+              onViewMilestone={setSelectedMilestone}
+            />
+          </div>
+        </div>
         
         {/* Main Dashboard Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -187,6 +233,48 @@ export default function Dashboard() {
           </div>
         </div>
       </footer>
+
+      {/* Risk Matrix Modal */}
+      {showRiskMatrix && (
+        <RiskMatrix
+          projectId={filteredProjects[0]?.id || ''}
+          risks={allRisks}
+          onAddRisk={(riskData) => addRisk(filteredProjects[0]?.id || '', riskData)}
+          onUpdateRisk={(riskId, updates) => updateRisk(filteredProjects[0]?.id || '', riskId, updates)}
+          onDeleteRisk={(riskId) => deleteRisk(filteredProjects[0]?.id || '', riskId)}
+          onClose={() => setShowRiskMatrix(false)}
+        />
+      )}
+
+      {/* Milestone Timeline Modal */}
+      {showMilestoneTimeline && (
+        <MilestoneTimeline
+          projectId={filteredProjects[0]?.id || ''}
+          milestones={allMilestones}
+          onAddMilestone={(milestoneData) => addMilestone(filteredProjects[0]?.id || '', milestoneData)}
+          onUpdateMilestone={(milestoneId, updates) => updateMilestone(filteredProjects[0]?.id || '', milestoneId, updates)}
+          onDeleteMilestone={(milestoneId) => deleteMilestone(filteredProjects[0]?.id || '', milestoneId)}
+        />
+      )}
+
+      {/* Risk Details Modal */}
+      {selectedRisk && (
+        <RiskDetailsModal
+          isOpen={!!selectedRisk}
+          onClose={() => setSelectedRisk(null)}
+          risk={selectedRisk}
+        />
+      )}
+
+      {/* Milestone Details Modal */}
+      {selectedMilestone && (
+        <MilestoneDetailsModal
+          isOpen={!!selectedMilestone}
+          onClose={() => setSelectedMilestone(null)}
+          milestone={selectedMilestone}
+          allMilestones={allMilestones}
+        />
+      )}
     </div>
   );
 }
