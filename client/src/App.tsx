@@ -20,6 +20,7 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
 import Roadmap from "@/pages/Roadmap";
 import Reports from "@/pages/Reports";
+import SmartSearchDemo from "@/pages/SmartSearchDemo";
 import "@/styles/rtl.css";
 
 function Router() {
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/roadmap" component={Roadmap} />
       <Route path="/reports" component={Reports} />
+      <Route path="/search" component={SmartSearchDemo} />
       <Route component={NotFound} />
     </Switch>
   );

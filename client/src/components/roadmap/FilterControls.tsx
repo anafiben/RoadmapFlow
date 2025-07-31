@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Search, Filter, X, Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +9,9 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { useModalStore } from '@/store/modalStore';
 import { useDebounceCallback } from '@/hooks/useDebounce';
 import { getStatusConfig } from '@/utils/statusConfig';
-import type { Status } from '@/types';
+import SmartSearch from '@/components/search/SmartSearch';
+import SearchResults from '@/components/search/SearchResults';
+import type { Status, IProject } from '@/types';
 
 const ALL_STATUSES: Status[] = ['completed', 'active', 'pending', 'planning', 'hold', 'delayed'];
 const YEARS = [2024, 2025, 2026];
@@ -24,10 +27,16 @@ export default function FilterControls() {
   const { t, getMonths, isRTL } = useTranslation();
   const { openExportModal, openImportModal } = useModalStore();
   const months = getMonths().map((label, index) => ({ value: index, label }));
+  
+  // Smart search state
+  const [searchResults, setSearchResults] = useState<IProject[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchHighlights, setSearchHighlights] = useState<Record<string, string[]>>({});
+  const [showSearchResults, setShowSearchResults] = useState(false);
 
   // Debounced search to improve performance
   const debouncedSearch = useDebounceCallback((value: string) => {
-    setFilter('search', value || null);
+    setFilters({ ...filters, search: value || null });
   }, 300);
 
   const handleStatusFilter = (status: string) => {
@@ -56,6 +65,36 @@ export default function FilterControls() {
       ...filters,
       search: e.target.value
     });
+  };
+
+  // Smart search handlers
+  const handleSearchResults = (results: IProject[], query: string, highlights: Record<string, string[]>) => {
+    setSearchResults(results);
+    setSearchQuery(query);
+    setSearchHighlights(highlights);
+    setShowSearchResults(!!query && results.length > 0);
+  };
+
+  const handleQuickFilter = (filterType: string, value: any) => {
+    switch (filterType) {
+      case 'status':
+        setFilters({ ...filters, status: value });
+        break;
+      case 'priority':
+        // Add priority filter if needed
+        break;
+      case 'teamMember':
+        // Add team member filter if needed
+        break;
+      default:
+        break;
+    }
+    setShowSearchResults(false);
+  };
+
+  const handleProjectClick = (project: IProject) => {
+    // Handle project click - could open project modal
+    console.log('Project clicked:', project);
   };
 
   const hasActiveFilters = filters.status || filters.month !== null || filters.year || filters.search;
@@ -107,17 +146,16 @@ export default function FilterControls() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        {/* Search Input */}
-        <div className="relative">
-          <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400`} />
-          <Input
-            placeholder={t('searchProjects')}
-            value={filters.search || ''}
-            onChange={(e) => debouncedSearch(e.target.value)}
-            className={`${isRTL ? 'pr-10' : 'pl-10'} bg-surface-200/50 border-surface-300/50 text-slate-200 placeholder:text-slate-400`}
-          />
-        </div>
+      {/* Smart Search - Full width for better UX */}
+      <div className="mb-6">
+        <SmartSearch
+          onSearchResults={handleSearchResults}
+          onQuickFilter={handleQuickFilter}
+          className="w-full"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
         {/* Status Filter */}
         <Select value={filters.status || 'all'} onValueChange={handleStatusFilter}>
@@ -196,6 +234,19 @@ export default function FilterControls() {
           </Button>
         </div>
       </div>
+
+      {/* Search Results Overlay */}
+      {showSearchResults && (
+        <div className="mt-6">
+          <SearchResults
+            results={searchResults}
+            query={searchQuery}
+            highlights={searchHighlights}
+            onProjectClick={handleProjectClick}
+            onQuickFilter={handleQuickFilter}
+          />
+        </div>
+      )}
     </Card>
   );
 }
