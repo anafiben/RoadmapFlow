@@ -1,17 +1,52 @@
+import { useState } from 'react';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
+import { Button } from '@/components/ui/button';
+import { Grip, Grid3x3 } from 'lucide-react';
 import ProjectRow from './ProjectRow';
 import ListView from './ListView';
+import DragDropRoadmapGrid from './DragDropRoadmapGrid';
 import '@/styles/roadmap.css';
 
 export default function RoadmapGrid() {
   const { filteredProjects, viewMode, zoomLevel } = useProjects();
   const { getMonths, t, isRTL } = useTranslation();
+  const [isDragMode, setIsDragMode] = useState(false);
   const months = getMonths();
 
   // Handle different view modes
   if (viewMode === 'list') {
     return <ListView />;
+  }
+
+  // Show drag and drop mode if enabled
+  if (isDragMode) {
+    const currentYear = new Date().getFullYear();
+    const startDate = new Date(currentYear, 0, 1);
+    const endDate = new Date(currentYear, 11, 31);
+    
+    return (
+      <div className="space-y-4">
+        {/* Toggle button */}
+        <div className="flex justify-end">
+          <Button
+            onClick={() => setIsDragMode(false)}
+            variant="outline"
+            size="sm"
+            className="gap-2"
+          >
+            <Grid3x3 className="w-4 h-4" />
+            {isRTL ? 'תצוגה רגילה' : 'Grid View'}
+          </Button>
+        </div>
+        
+        <DragDropRoadmapGrid
+          projects={filteredProjects}
+          startDate={startDate}
+          endDate={endDate}
+        />
+      </div>
+    );
   }
 
   // Get appropriate months based on view mode
@@ -40,7 +75,19 @@ export default function RoadmapGrid() {
   const isMultiYear = viewMode === 'multi-year';
 
   return (
-    <div className="w-full roadmap-grid">
+    <div className="w-full roadmap-grid space-y-4">
+      {/* Toggle button */}
+      <div className="flex justify-end">
+        <Button
+          onClick={() => setIsDragMode(true)}
+          variant="outline"
+          size="sm"
+          className="gap-2"
+        >
+          <Grip className="w-4 h-4" />
+          {isRTL ? 'מצב גרירה' : 'Drag Mode'}
+        </Button>
+      </div>
       <div 
         className="min-w-[1200px] transition-all duration-300 ease-in-out"
         style={{ 

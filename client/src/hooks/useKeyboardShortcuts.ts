@@ -1,87 +1,88 @@
-import { useEffect } from 'react';
-import { useModalStore } from '@/store/modalStore';
+import { useEffect, useCallback } from 'react';
+import { useDragAndDrop } from './useDragAndDrop';
+import { useTranslation } from './useTranslation';
+import { useToast } from './use-toast';
 
-export const useKeyboardShortcuts = () => {
-  const { openAddProjectModal, closeAllModals } = useModalStore();
+export function useKeyboardShortcuts() {
+  const { undo, redo, canUndo, canRedo, clearSelection, selectedCount } = useDragAndDrop();
+  const { isRTL } = useTranslation();
+  const { toast } = useToast();
+
+  const handleKeyboardShortcuts = useCallback((event: KeyboardEvent) => {
+    // Check if we're in an input field or contenteditable element
+    const target = event.target as HTMLElement;
+    const isInputField = target.tagName === 'INPUT' || 
+                        target.tagName === 'TEXTAREA' || 
+                        target.contentEditable === 'true';
+
+    // Don't intercept shortcuts when user is typing
+    if (isInputField) {
+      return;
+    }
+
+    // Handle Ctrl/Cmd + Z (Undo)
+    if ((event.ctrlKey || event.metaKey) && event.key === 'z' && !event.shiftKey) {
+      if (canUndo) {
+        event.preventDefault();
+        undo();
+        toast({
+          title: isRTL ? 'פעולה בוטלה' : 'Action undone',
+          description: isRTL ? 'הפעולה האחרונה בוטלה בהצלחה' : 'Last action has been undone',
+        });
+      }
+      return;
+    }
+
+    // Handle Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y (Redo)
+    if (((event.ctrlKey || event.metaKey) && event.key === 'z' && event.shiftKey) ||
+        ((event.ctrlKey || event.metaKey) && event.key === 'y')) {
+      if (canRedo) {
+        event.preventDefault();
+        redo();
+        toast({
+          title: isRTL ? 'פעולה חזרה' : 'Action redone',
+          description: isRTL ? 'הפעולה חזרה בהצלחה' : 'Action has been redone',
+        });
+      }
+      return;
+    }
+
+    // Handle Escape (Clear selection)
+    if (event.key === 'Escape' && selectedCount > 0) {
+      event.preventDefault();
+      clearSelection();
+      toast({
+        title: isRTL ? 'בחירה נוקתה' : 'Selection cleared',
+        description: isRTL ? `${selectedCount} משימות בוטלו מהבחירה` : `${selectedCount} tasks deselected`,
+      });
+      return;
+    }
+
+    // Handle F1 (Help - could be extended)
+    if (event.key === 'F1' && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      toast({
+        title: isRTL ? 'עזרה' : 'Help',
+        description: isRTL ? 
+          'Ctrl+Z: ביטול, Ctrl+Y: חזרה, Escape: ביטול בחירה, Ctrl+לחיצה: בחירה מרובה' :
+          'Ctrl+Z: Undo, Ctrl+Y: Redo, Escape: Clear selection, Ctrl+Click: Multi-select',
+      });
+      return;
+    }
+
+  }, [canUndo, canRedo, undo, redo, selectedCount, clearSelection, toast, isRTL]);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      // Ignore shortcuts when user is typing in an input/textarea
-      const activeElement = document.activeElement as HTMLElement;
-      const isTyping = activeElement?.tagName === 'INPUT' || 
-                      activeElement?.tagName === 'TEXTAREA' || 
-                      (activeElement as HTMLElement)?.contentEditable === 'true';
+    document.addEventListener('keydown', handleKeyboardShortcuts);
+    return () => document.removeEventListener('keydown', handleKeyboardShortcuts);
+  }, [handleKeyboardShortcuts]);
 
-      // ESC - Close all modals
-      if (event.key === 'Escape') {
-        closeAllModals();
-        return;
-      }
-
-      // Skip other shortcuts if user is typing
-      if (isTyping) return;
-
-      // Ctrl+N / Cmd+N - New project
-      if ((event.ctrlKey || event.metaKey) && event.key === 'n') {
-        event.preventDefault();
-        openAddProjectModal();
-        return;
-      }
-
-      // / - Focus search
-      if (event.key === '/') {
-        event.preventDefault();
-        const searchInput = document.querySelector('input[placeholder*="חיפוש"], input[placeholder*="Search"]') as HTMLInputElement;
-        if (searchInput) {
-          searchInput.focus();
-          searchInput.select();
-        }
-        return;
-      }
-
-      // ? - Show keyboard shortcuts help (future implementation)
-      if (event.key === '?') {
-        event.preventDefault();
-        // Could open a help modal with shortcuts
-        console.log('Keyboard shortcuts help (not implemented yet)');
-        return;
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [openAddProjectModal, closeAllModals]);
-};
-
-// Hook for component-specific shortcuts
-export const useModalKeyboardShortcuts = (isOpen: boolean, onClose: () => void) => {
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-};
-
-// Keyboard shortcut information for help/documentation
-export const keyboardShortcuts = {
-  hebrew: [
-    { key: 'Ctrl+N', description: 'פרויקט חדש' },
-    { key: '/', description: 'מיקוד בחיפוש' },
-    { key: 'Esc', description: 'סגירת חלונות' },
-    { key: '?', description: 'עזרה (בעתיד)' }
-  ],
-  english: [
-    { key: 'Ctrl+N', description: 'New project' },
-    { key: '/', description: 'Focus search' },
-    { key: 'Esc', description: 'Close modals' },
-    { key: '?', description: 'Help (coming soon)' }
-  ]
-};
+  return {
+    canUndo,
+    canRedo,
+    selectedCount,
+    undo,
+    redo,
+    clearSelection
+  };
+}
