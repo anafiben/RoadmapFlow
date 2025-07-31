@@ -13,7 +13,7 @@ import { useProjectStore } from '@/store/projectStore';
 
 export default function Dashboard() {
   const { data: projects, isLoading } = useProjects();
-  const { stats, deadlines, activities } = useProjectStore();
+  const { stats, projects: storeProjects } = useProjectStore();
 
   const handleCreateProject = () => {
     console.log('Create project');
@@ -31,41 +31,8 @@ export default function Dashboard() {
     console.log('Generate report');
   };
 
-  const mockProjects = [
-    {
-      id: '1',
-      title: 'פלטפורמת למידה דיגיטלית',
-      description: 'פיתוח פלטפורמה לניהול קורסים ומשתמשים עם ממשק מודרני',
-      status: 'development' as const,
-      progress: 75,
-      ownerId: '1',
-      teamMembers: ['1', '2', '3'],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: '2',
-      title: 'אפליקציית ניהול מלאי',
-      description: 'מערכת ניהול מלאי מתקדמת עם דוחות וניתוח נתונים',
-      status: 'planning' as const,
-      progress: 25,
-      ownerId: '1',
-      teamMembers: ['1', '2'],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    {
-      id: '3',
-      title: 'מערכת CRM מותאמת אישית',
-      description: 'פיתוח מערכת ניהול לקוחות מותאמת לצרכי החברה',
-      status: 'testing' as const,
-      progress: 90,
-      ownerId: '1',
-      teamMembers: ['1', '2', '3', '4'],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ];
+  // Use projects from store instead of mock data
+  const displayProjects = storeProjects.slice(0, 3); // Show first 3 projects
 
   const mockDeadlines = [
     {
@@ -194,7 +161,7 @@ export default function Dashboard() {
               </div>
               
               <div className="space-y-4">
-                {mockProjects.map((project) => (
+                {displayProjects.map((project) => (
                   <ProjectCard 
                     key={project.id} 
                     project={project} 

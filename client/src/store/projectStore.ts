@@ -1,46 +1,67 @@
 import { create } from 'zustand';
-import { Project, Task, User, TeamActivity, Deadline, DashboardStats } from '@/types/project';
+import { IProject, ITask, TeamMember, DashboardStats, FilterOptions, SortOptions } from '@/types';
+import { initialProjects } from '@/data/initialProjects';
 
 interface ProjectStore {
-  projects: Project[];
-  tasks: Task[];
-  users: User[];
-  activities: TeamActivity[];
-  deadlines: Deadline[];
+  projects: IProject[];
+  tasks: ITask[];
+  teamMembers: TeamMember[];
   stats: DashboardStats;
+  filters: FilterOptions;
+  sortOptions: SortOptions;
   
   // Actions
-  setProjects: (projects: Project[]) => void;
-  addProject: (project: Project) => void;
-  updateProject: (id: string, updates: Partial<Project>) => void;
+  setProjects: (projects: IProject[]) => void;
+  addProject: (project: IProject) => void;
+  updateProject: (id: string, updates: Partial<IProject>) => void;
   deleteProject: (id: string) => void;
   
-  setTasks: (tasks: Task[]) => void;
-  addTask: (task: Task) => void;
-  updateTask: (id: string, updates: Partial<Task>) => void;
+  setTasks: (tasks: ITask[]) => void;
+  addTask: (task: ITask) => void;
+  updateTask: (id: string, updates: Partial<ITask>) => void;
   deleteTask: (id: string) => void;
   
-  setUsers: (users: User[]) => void;
-  addUser: (user: User) => void;
+  setTeamMembers: (members: TeamMember[]) => void;
+  addTeamMember: (member: TeamMember) => void;
   
-  setActivities: (activities: TeamActivity[]) => void;
-  addActivity: (activity: TeamActivity) => void;
-  
-  setDeadlines: (deadlines: Deadline[]) => void;
+  setFilters: (filters: FilterOptions) => void;
+  setSortOptions: (options: SortOptions) => void;
   setStats: (stats: DashboardStats) => void;
+  
+  // Computed getters
+  getFilteredProjects: () => IProject[];
+  getProjectsByStatus: () => Record<string, IProject[]>;
+  getTasksByProject: (projectId: string) => ITask[];
 }
 
 export const useProjectStore = create<ProjectStore>((set, get) => ({
-  projects: [],
-  tasks: [],
-  users: [],
-  activities: [],
-  deadlines: [],
+  projects: initialProjects,
+  tasks: initialProjects.flatMap(p => p.tasks),
+  teamMembers: [],
   stats: {
-    totalProjects: 0,
-    completedTasks: 0,
-    pendingTasks: 0,
+    totalProjects: initialProjects.length,
+    completedProjects: initialProjects.filter(p => p.status === 'completed').length,
+    activeProjects: initialProjects.filter(p => p.status === 'active').length,
+    pendingTasks: initialProjects.flatMap(p => p.tasks).filter(t => t.status === 'pending').length,
     teamMembers: 0,
+    projectsByStatus: {
+      completed: initialProjects.filter(p => p.status === 'completed').length,
+      active: initialProjects.filter(p => p.status === 'active').length,
+      pending: initialProjects.filter(p => p.status === 'pending').length,
+      planning: initialProjects.filter(p => p.status === 'planning').length,
+      hold: initialProjects.filter(p => p.status === 'hold').length,
+      delayed: initialProjects.filter(p => p.status === 'delayed').length,
+    },
+    projectsByPriority: {
+      high: initialProjects.filter(p => p.priority === 'high').length,
+      medium: initialProjects.filter(p => p.priority === 'medium').length,
+      low: initialProjects.filter(p => p.priority === 'low').length,
+    }
+  },
+  filters: {},
+  sortOptions: {
+    field: 'createdAt',
+    direction: 'desc'
   },
 
   setProjects: (projects) => set({ projects }),
@@ -61,12 +82,46 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     tasks: state.tasks.filter(t => t.id !== id)
   })),
 
-  setUsers: (users) => set({ users }),
-  addUser: (user) => set((state) => ({ users: [...state.users, user] })),
+  setTeamMembers: (members) => set({ teamMembers: members }),
+  addTeamMember: (member) => set((state) => ({ teamMembers: [...state.teamMembers, member] })),
 
-  setActivities: (activities) => set({ activities }),
-  addActivity: (activity) => set((state) => ({ activities: [activity, ...state.activities] })),
-
-  setDeadlines: (deadlines) => set({ deadlines }),
+  setFilters: (filters) => set({ filters }),
+  setSortOptions: (options) => set({ sortOptions: options }),
   setStats: (stats) => set({ stats }),
+
+  // Computed getters
+  getFilteredProjects: () => {
+    const { projects, filters } = get();
+    let filtered = [...projects];
+
+    if (filters.status?.length) {
+      filtered = filtered.filter(p => filters.status!.includes(p.status));
+    }
+    if (filters.priority?.length) {
+      filtered = filtered.filter(p => filters.priority!.includes(p.priority));
+    }
+    if (filters.tags?.length) {
+      filtered = filtered.filter(p => 
+        p.tags.some(tag => filters.tags!.includes(tag))
+      );
+    }
+
+    return filtered;
+  },
+
+  getProjectsByStatus: () => {
+    const projects = get().projects;
+    return projects.reduce((acc, project) => {
+      if (!acc[project.status]) {
+        acc[project.status] = [];
+      }
+      acc[project.status].push(project);
+      return acc;
+    }, {} as Record<string, IProject[]>);
+  },
+
+  getTasksByProject: (projectId: string) => {
+    const project = get().projects.find(p => p.id === projectId);
+    return project?.tasks || [];
+  }
 }));
