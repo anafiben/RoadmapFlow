@@ -1,0 +1,96 @@
+Add lazy loading to improve initial load time:
+
+1. Create /client/src/components/common/LoadingSpinner.tsx:
+```typescript
+export default function LoadingSpinner() {
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="relative">
+        <div className="w-12 h-12 rounded-full border-4 border-surface-200 border-t-primary animate-spin"></div>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-6 h-6 rounded-full bg-primary/20 animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+2. Update /client/src/App.tsx with lazy loading:
+
+Replace imports at the top:
+```typescript
+import { useEffect, useState, Suspense, lazy } from "react";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
+
+// Lazy load pages
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const Roadmap = lazy(() => import("@/pages/Roadmap"));
+const Reports = lazy(() => import("@/pages/Reports"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+const SmartSearchDemo = lazy(() => import("@/pages/SmartSearchDemo"));
+const PerformanceDashboard = lazy(() => import("@/pages/PerformanceDashboard"));
+const SecurityDashboard = lazy(() => import("@/components/security/SecurityDashboard"));
+const Collaboration = lazy(() => import("@/pages/Collaboration"));
+
+// Lazy load modals
+const ProjectModal = lazy(() => import("@/components/roadmap/ProjectModal"));
+const AddProjectModal = lazy(() => import("@/components/modals/AddProjectModal"));
+const EditProjectModal = lazy(() => import("@/components/modals/EditProjectModal"));
+const DeleteConfirmModal = lazy(() => import("@/components/modals/DeleteConfirmModal"));
+const ExportModal = lazy(() => import("@/components/export/ExportModal"));
+const ImportModal = lazy(() => import("@/components/import/ImportModal"));
+```
+
+3. Wrap Router with Suspense:
+```typescript
+function Router() {
+  return (
+    <Suspense fallback={<LoadingSpinner />}>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/roadmap" component={Roadmap} />
+        <Route path="/reports" component={Reports} />
+        <Route path="/search" component={SmartSearchDemo} />
+        <Route path="/performance" component={PerformanceDashboard} />
+        <Route path="/security" component={SecurityDashboard} />
+        <Route path="/collaboration" component={Collaboration} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
+  );
+}
+```
+
+4. Wrap modals with Suspense:
+```typescript
+{/* Wrap all modals in Suspense */}
+<Suspense fallback={null}>
+  <ProjectModal />
+  <AddProjectModal 
+    isOpen={isAddProjectModalOpen}
+    onClose={closeAddProjectModal}
+  />
+  <EditProjectModal
+    isOpen={isEditProjectModalOpen}
+    project={editingProject}
+    onClose={closeEditProjectModal}
+  />
+  <DeleteConfirmModal
+    isOpen={isDeleteModalOpen}
+    project={deletingProject}
+    onConfirm={handleConfirmDelete}
+    onCancel={closeDeleteModal}
+  />
+  <ExportModal
+    isOpen={isExportModalOpen}
+    onClose={closeExportModal}
+  />
+  <ImportModal
+    isOpen={isImportModalOpen}
+    onClose={closeImportModal}
+  />
+</Suspense>
+```
+
+This will significantly reduce initial bundle size and improve load time.

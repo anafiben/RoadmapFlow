@@ -2,7 +2,7 @@ import { IProject, ITask } from '@/types';
 
 // Helper function to create a project with proper dates
 const createProject = (data: Omit<IProject, 'createdAt' | 'updatedAt' | 'tasks'> & { tasks?: Omit<ITask, 'createdAt' | 'updatedAt'>[] }): IProject => {
-  const now = new Date();
+  const now = new Date().toISOString();
   
   return {
     ...data,
@@ -30,8 +30,8 @@ export const initialProjects: IProject[] = [
     },
     status: 'active',
     priority: 'high',
-    startDate: new Date('2025-01-01'),
-    endDate: new Date('2025-06-30'),
+    startDate: '2025-01-01T00:00:00.000Z',
+    endDate: '2025-06-30T23:59:59.999Z',
     tags: ['web', 'education', 'react', 'nodejs'],
     teamMembers: ['team-001', 'team-002', 'team-003'],
     progress: 65,
@@ -43,8 +43,8 @@ export const initialProjects: IProject[] = [
           english: 'UI Design'
         },
         status: 'completed',
-        startDate: new Date('2025-01-01'),
-        endDate: new Date('2025-01-15'),
+        startDate: '2025-01-01T00:00:00.000Z',
+        endDate: '2025-01-15T23:59:59.999Z',
         assignee: 'team-001',
         gridColumn: 1,
         priority: 'high'
@@ -56,8 +56,8 @@ export const initialProjects: IProject[] = [
           english: 'Authentication System'
         },
         status: 'active',
-        startDate: new Date('2025-01-16'),
-        endDate: new Date('2025-02-15'),
+        startDate: '2025-01-16T00:00:00.000Z',
+        endDate: '2025-02-15T23:59:59.999Z',
         assignee: 'team-002',
         gridColumn: 2,
         priority: 'high'
@@ -69,8 +69,8 @@ export const initialProjects: IProject[] = [
           english: 'Content Management System'
         },
         status: 'pending',
-        startDate: new Date('2025-02-16'),
-        endDate: new Date('2025-04-30'),
+        startDate: '2025-02-16T00:00:00.000Z',
+        endDate: '2025-04-30T23:59:59.999Z',
         assignee: 'team-003',
         gridColumn: 3,
         priority: 'medium'
@@ -91,8 +91,8 @@ export const initialProjects: IProject[] = [
     },
     status: 'planning',
     priority: 'medium',
-    startDate: new Date('2025-03-01'),
-    endDate: new Date('2025-08-31'),
+    startDate: '2025-03-01T00:00:00.000Z',
+    endDate: '2025-08-31T23:59:59.999Z',
     tags: ['mobile', 'inventory', 'flutter', 'firebase'],
     teamMembers: ['team-004', 'team-005'],
     progress: 15,
@@ -104,8 +104,8 @@ export const initialProjects: IProject[] = [
           english: 'Requirements Analysis'
         },
         status: 'completed',
-        startDate: new Date('2025-03-01'),
-        endDate: new Date('2025-03-15'),
+        startDate: '2025-03-01T00:00:00.000Z',
+        endDate: '2025-03-15T23:59:59.999Z',
         assignee: 'team-004',
         gridColumn: 1,
         priority: 'high'
@@ -117,8 +117,8 @@ export const initialProjects: IProject[] = [
           english: 'Architecture Design'
         },
         status: 'active',
-        startDate: new Date('2025-03-16'),
-        endDate: new Date('2025-04-15'),
+        startDate: '2025-03-16T00:00:00.000Z',
+        endDate: '2025-04-15T23:59:59.999Z',
         assignee: 'team-005',
         gridColumn: 2,
         priority: 'high'
@@ -139,8 +139,8 @@ export const initialProjects: IProject[] = [
     },
     status: 'completed',
     priority: 'high',
-    startDate: new Date('2024-09-01'),
-    endDate: new Date('2024-12-31'),
+    startDate: '2024-09-01T00:00:00.000Z',
+    endDate: '2024-12-31T23:59:59.999Z',
     tags: ['web', 'crm', 'vue', 'python'],
     teamMembers: ['team-006', 'team-007', 'team-008'],
     progress: 100,
@@ -152,8 +152,8 @@ export const initialProjects: IProject[] = [
           english: 'Lead Management Module'
         },
         status: 'completed',
-        startDate: new Date('2024-09-01'),
-        endDate: new Date('2024-10-15'),
+        startDate: '2024-09-01T00:00:00.000Z',
+        endDate: '2024-10-15T23:59:59.999Z',
         assignee: 'team-006',
         gridColumn: 1,
         priority: 'high'
@@ -165,8 +165,8 @@ export const initialProjects: IProject[] = [
           english: 'Reporting System'
         },
         status: 'completed',
-        startDate: new Date('2024-10-16'),
-        endDate: new Date('2024-11-30'),
+        startDate: '2024-10-16T00:00:00.000Z',
+        endDate: '2024-11-30T23:59:59.999Z',
         assignee: 'team-007',
         gridColumn: 2,
         priority: 'medium'
@@ -178,8 +178,8 @@ export const initialProjects: IProject[] = [
           english: 'Testing and Deployment'
         },
         status: 'completed',
-        startDate: new Date('2024-12-01'),
-        endDate: new Date('2024-12-31'),
+        startDate: '2024-12-01T00:00:00.000Z',
+        endDate: '2024-12-31T23:59:59.999Z',
         assignee: 'team-008',
         gridColumn: 3,
         priority: 'high'
@@ -200,8 +200,8 @@ export const initialProjects: IProject[] = [
     },
     status: 'delayed',
     priority: 'high',
-    startDate: new Date('2025-02-01'),
-    endDate: new Date('2025-10-31'),
+    startDate: '2025-02-01T00:00:00.000Z',
+    endDate: '2025-10-31T23:59:59.999Z',
     tags: ['mobile', 'banking', 'security', 'react-native'],
     teamMembers: ['team-009', 'team-010', 'team-011', 'team-012'],
     progress: 30,
@@ -213,8 +213,8 @@ export const initialProjects: IProject[] = [
           english: 'Security Analysis'
         },
         status: 'completed',
-        startDate: new Date('2025-02-01'),
-        endDate: new Date('2025-02-28'),
+        startDate: '2025-02-01T00:00:00.000Z',
+        endDate: '2025-02-28T23:59:59.999Z',
         assignee: 'team-009',
         gridColumn: 1,
         priority: 'high'
@@ -226,8 +226,8 @@ export const initialProjects: IProject[] = [
           english: 'Secure API Development'
         },
         status: 'delayed',
-        startDate: new Date('2025-03-01'),
-        endDate: new Date('2025-05-31'),
+        startDate: '2025-03-01T00:00:00.000Z',
+        endDate: '2025-05-31T23:59:59.999Z',
         assignee: 'team-010',
         gridColumn: 2,
         priority: 'high'
@@ -248,8 +248,8 @@ export const initialProjects: IProject[] = [
     },
     status: 'hold',
     priority: 'medium',
-    startDate: new Date('2025-04-01'),
-    endDate: new Date('2025-12-31'),
+    startDate: '2025-04-01T00:00:00.000Z',
+    endDate: '2025-12-31T23:59:59.999Z',
     tags: ['web', 'ecommerce', 'ai', 'microservices'],
     teamMembers: ['team-013', 'team-014'],
     progress: 10,
@@ -261,8 +261,8 @@ export const initialProjects: IProject[] = [
           english: 'Market Research'
         },
         status: 'completed',
-        startDate: new Date('2025-04-01'),
-        endDate: new Date('2025-04-15'),
+        startDate: '2025-04-01T00:00:00.000Z',
+        endDate: '2025-04-15T23:59:59.999Z',
         assignee: 'team-013',
         gridColumn: 1,
         priority: 'medium'
@@ -274,8 +274,8 @@ export const initialProjects: IProject[] = [
           english: 'System Design'
         },
         status: 'hold',
-        startDate: new Date('2025-04-16'),
-        endDate: new Date('2025-06-30'),
+        startDate: '2025-04-16T00:00:00.000Z',
+        endDate: '2025-06-30T23:59:59.999Z',
         assignee: 'team-014',
         gridColumn: 2,
         priority: 'medium'
@@ -296,8 +296,8 @@ export const initialProjects: IProject[] = [
     },
     status: 'pending',
     priority: 'low',
-    startDate: new Date('2025-05-01'),
-    endDate: new Date('2026-02-28'),
+    startDate: '2025-05-01T00:00:00.000Z',
+    endDate: '2026-02-28T23:59:59.999Z',
     tags: ['web', 'hr', 'saas', 'analytics'],
     teamMembers: ['team-015', 'team-016'],
     progress: 5,
@@ -309,8 +309,8 @@ export const initialProjects: IProject[] = [
           english: 'Requirements Gathering'
         },
         status: 'pending',
-        startDate: new Date('2025-05-01'),
-        endDate: new Date('2025-05-31'),
+        startDate: '2025-05-01T00:00:00.000Z',
+        endDate: '2025-05-31T23:59:59.999Z',
         assignee: 'team-015',
         gridColumn: 1,
         priority: 'medium'

@@ -1,0 +1,129 @@
+Improve error handling and loading states throughout the app:
+
+1. Create /client/src/components/common/ProjectRowSkeleton.tsx:
+```typescript
+export default function ProjectRowSkeleton() {
+  return (
+    <div className="grid gap-0" style={{ gridTemplateColumns: '250px repeat(12, 1fr)' }}>
+      <div className="p-4 border-b border-r border-surface-200/50">
+        <div className="h-4 bg-surface-200/50 rounded animate-pulse"></div>
+      </div>
+      {Array.from({ length: 12 }).map((_, i) => (
+        <div key={i} className="p-4 border-b border-r border-surface-200/50">
+          {i % 3 === 0 && (
+            <div className="h-8 bg-surface-200/30 rounded animate-pulse"></div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+2. Create /client/src/components/common/ErrorMessage.tsx:
+```typescript
+import { AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+interface ErrorMessageProps {
+  message: string;
+  onRetry?: () => void;
+}
+
+export default function ErrorMessage({ message, onRetry }: ErrorMessageProps) {
+  return (
+    <div className="flex flex-col items-center justify-center p-8 text-center">
+      <AlertCircle className="w-12 h-12 text-red-500 mb-4" />
+      <p className="text-lg text-slate-300 mb-4">{message}</p>
+      {onRetry && (
+        <Button onClick={onRetry} variant="outline">
+          נסה שוב
+        </Button>
+      )}
+    </div>
+  );
+}
+```
+
+3. Update /client/src/store/projectStore.ts - add loading states:
+```typescript
+interface ProjectStore {
+  // ... existing state ...
+  isLoading: boolean;
+  error: string | null;
+  
+  // Add actions
+  setLoading: (loading: boolean) => void;
+  setError: (error: string | null) => void;
+}
+
+// In the store implementation:
+isLoading: false,
+error: null,
+
+setLoading: (loading) => set({ isLoading: loading }),
+setError: (error) => set({ error }),
+
+// Update async actions to use loading states
+addProject: async (project) => {
+  set({ isLoading: true, error: null });
+  try {
+    // ... existing logic ...
+  } catch (error) {
+    set({ error: 'Failed to add project' });
+  } finally {
+    set({ isLoading: false });
+  }
+},
+```
+
+4. Create /client/src/components/common/GridErrorBoundary.tsx:
+```typescript
+import { Component, ReactNode } from 'react';
+import ErrorMessage from './ErrorMessage';
+
+interface Props {
+  children: ReactNode;
+}
+
+interface State {
+  hasError: boolean;
+  error: Error | null;
+}
+
+export default class GridErrorBoundary extends Component<Props, State> {
+  state: State = {
+    hasError: false,
+    error: null
+  };
+
+  static getDerivedStateFromError(error: Error): State {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: any) {
+    console.error('Grid error:', error, errorInfo);
+  }
+
+  handleReset = () => {
+    this.setState({ hasError: false, error: null });
+    window.location.reload();
+  };
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <ErrorMessage 
+          message="אירעה שגיאה בטעינת הפרויקטים"
+          onRetry={this.handleReset}
+        />
+      );
+    }
+
+    return this.props.children;
+  }
+}
+```
+
+5. Use in RoadmapGrid.tsx:
+Wrap the grid content with GridErrorBoundary and show loading skeletons when loading.

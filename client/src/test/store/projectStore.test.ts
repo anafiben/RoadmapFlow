@@ -244,10 +244,11 @@ describe('ProjectStore', () => {
       projects.forEach(project => store.addProject(project));
       
       const updatedStore = useProjectStore.getState();
-      expect(updatedStore.stats.total).toBe(4);
-      expect(updatedStore.stats.active).toBe(2);
-      expect(updatedStore.stats.completed).toBe(1);
-      expect(updatedStore.stats.pending).toBe(1);
+      const stats = updatedStore.getProjectStats();
+      expect(stats.total).toBe(4);
+      expect(stats.active).toBe(2);
+      expect(stats.completed).toBe(1);
+      expect(stats.pending).toBe(1);
     });
 
     it('should filter projects correctly', () => {
@@ -266,7 +267,7 @@ describe('ProjectStore', () => {
       store.setFilter('status', 'active');
       
       const updatedStore = useProjectStore.getState();
-      const filteredProjects = updatedStore.filteredProjects;
+      const filteredProjects = updatedStore.getFilteredProjects();
       
       expect(filteredProjects).toHaveLength(2);
       expect(filteredProjects.every(p => p.status === 'active')).toBe(true);

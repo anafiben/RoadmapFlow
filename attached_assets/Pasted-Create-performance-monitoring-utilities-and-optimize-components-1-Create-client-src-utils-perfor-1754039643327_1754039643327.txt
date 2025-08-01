@@ -1,0 +1,115 @@
+Create performance monitoring utilities and optimize components:
+
+1. Create /client/src/utils/performance.ts:
+```typescript
+import { useCallback, useRef } from 'react';
+
+// Request Idle Callback polyfill
+export const requestIdleCallback = 
+  window.requestIdleCallback ||
+  ((cb: IdleRequestCallback) => {
+    const start = Date.now();
+    return setTimeout(() => {
+      cb({
+        didTimeout: false,
+        timeRemaining: () => Math.max(0, 50 - (Date.now() - start)),
+      });
+    }, 1);
+  });
+
+// Batch updates for better performance
+export function batchUpdates<T extends (...args: any[]) => void>(
+  callback: T,
+  delay = 16
+): T {
+  let timeout: NodeJS.Timeout;
+  let args: any[];
+
+  return ((...newArgs: any[]) => {
+    args = newArgs;
+    clearTimeout(timeout);
+    timeout = setTimeout(() => {
+      callback(...args);
+    }, delay);
+  }) as T;
+}
+
+// Performance measurement helper
+export function measurePerformance(name: string) {
+  const start = performance.now();
+  
+  return {
+    end: () => {
+      const duration = performance.now() - start;
+      if (duration > 16) { // Log only slow operations
+        console.warn(`[Performance] ${name}: ${duration.toFixed(2)}ms`);
+      }
+      return duration;
+    }
+  };
+}
+
+// Hook for measuring component render time
+export function useRenderTime(componentName: string) {
+  const renderCount = useRef(0);
+  
+  useEffect(() => {
+    renderCount.current++;
+    const measure = measurePerformance(`${componentName} render #${renderCount.current}`);
+    return () => {
+      measure.end();
+    };
+  });
+}
+```
+
+2. Add React.memo to heavy components:
+
+In /client/src/components/roadmap/FilterControls.tsx:
+```typescript
+export default React.memo(FilterControls);
+```
+
+In /client/src/components/roadmap/ProjectRow.tsx (if exists):
+```typescript
+export default React.memo(ProjectRow, (prevProps, nextProps) => {
+  return (
+    prevProps.project.id === nextProps.project.id &&
+    prevProps.project.updatedAt === nextProps.project.updatedAt &&
+    prevProps.viewMode === nextProps.viewMode
+  );
+});
+```
+
+3. Create /client/src/hooks/useOptimizedCallback.ts:
+```typescript
+import { useCallback, useRef } from 'react';
+
+export function useOptimizedCallback<T extends (...args: any[]) => any>(
+  callback: T,
+  deps: React.DependencyList
+): T {
+  const callbackRef = useRef(callback);
+  
+  useCallback(() => {
+    callbackRef.current = callback;
+  }, deps);
+  
+  return useCallback((...args) => {
+    return callbackRef.current(...args);
+  }, []) as T;
+}
+```
+
+4. Add performance monitoring to App.tsx:
+```typescript
+// At the top of AppContent component:
+if (process.env.NODE_ENV === 'development') {
+  const measure = measurePerformance('App Initial Render');
+  useEffect(() => {
+    measure.end();
+  }, []);
+}
+```
+
+This will help identify and fix performance bottlenecks.

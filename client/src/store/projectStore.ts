@@ -81,7 +81,7 @@ export const useProjectStore = create<ProjectStore>()(
 
       updateProject: (id, updates) => set((state) => ({
         projects: state.projects.map(p => 
-          p.id === id ? { ...p, ...updates, updatedAt: new Date() } : p
+          p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
         )
       })),
 
@@ -133,11 +133,11 @@ export const useProjectStore = create<ProjectStore>()(
                     ...riskData,
                     id: crypto.randomUUID(),
                     projectId,
-                    createdAt: new Date(),
-                    updatedAt: new Date()
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
                   }
                 ],
-                updatedAt: new Date()
+                updatedAt: new Date().toISOString()
               }
             : p
         )
@@ -149,9 +149,9 @@ export const useProjectStore = create<ProjectStore>()(
             ? { 
                 ...p, 
                 risks: p.risks?.map(r => 
-                  r.id === riskId ? { ...r, ...updates, updatedAt: new Date() } : r
+                  r.id === riskId ? { ...r, ...updates, updatedAt: new Date().toISOString() } : r
                 ) || [],
-                updatedAt: new Date()
+                updatedAt: new Date().toISOString()
               }
             : p
         )
@@ -163,7 +163,7 @@ export const useProjectStore = create<ProjectStore>()(
             ? { 
                 ...p, 
                 risks: p.risks?.filter(r => r.id !== riskId) || [],
-                updatedAt: new Date()
+                updatedAt: new Date().toISOString()
               }
             : p
         )
@@ -181,11 +181,11 @@ export const useProjectStore = create<ProjectStore>()(
                     ...milestoneData,
                     id: crypto.randomUUID(),
                     projectId,
-                    createdAt: new Date(),
-                    updatedAt: new Date()
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
                   }
                 ],
-                updatedAt: new Date()
+                updatedAt: new Date().toISOString()
               }
             : p
         )
@@ -197,9 +197,9 @@ export const useProjectStore = create<ProjectStore>()(
             ? { 
                 ...p, 
                 milestones: p.milestones?.map(m => 
-                  m.id === milestoneId ? { ...m, ...updates, updatedAt: new Date() } : m
+                  m.id === milestoneId ? { ...m, ...updates, updatedAt: new Date().toISOString() } : m
                 ) || [],
-                updatedAt: new Date()
+                updatedAt: new Date().toISOString()
               }
             : p
         )
@@ -211,7 +211,7 @@ export const useProjectStore = create<ProjectStore>()(
             ? { 
                 ...p, 
                 milestones: p.milestones?.filter(m => m.id !== milestoneId) || [],
-                updatedAt: new Date()
+                updatedAt: new Date().toISOString()
               }
             : p
         )
@@ -227,7 +227,7 @@ export const useProjectStore = create<ProjectStore>()(
           filters, 
           currentYear, 
           projectsLength: projects.length,
-          lastUpdated: Math.max(...projects.map(p => p.updatedAt instanceof Date ? p.updatedAt.getTime() : 0))
+          lastUpdated: Math.max(...projects.map(p => typeof p.updatedAt === 'string' ? new Date(p.updatedAt).getTime() : 0))
         });
         
         // Simple memoization - in production, consider using a more robust solution

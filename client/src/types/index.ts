@@ -10,14 +10,14 @@ export interface ITask {
   id: string;
   title: BilingualText;
   status: Status;
-  startDate?: Date;
-  endDate?: Date;
+  startDate?: string; // ISO date string
+  endDate?: string; // ISO date string
   assignee?: string;
   gridColumn?: number;
   priority?: Priority;
   description?: BilingualText;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
 }
 
 export interface IRisk {
@@ -33,11 +33,11 @@ export interface IRisk {
   mitigationPlan?: BilingualText;
   contingencyPlan?: BilingualText;
   owner?: string;
-  identifiedDate: Date;
-  targetResolutionDate?: Date;
-  actualResolutionDate?: Date;
-  createdAt: Date;
-  updatedAt: Date;
+  identifiedDate: string; // ISO date string
+  targetResolutionDate?: string; // ISO date string
+  actualResolutionDate?: string; // ISO date string
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
 }
 
 export interface IMilestone {
@@ -45,8 +45,8 @@ export interface IMilestone {
   projectId: string;
   title: BilingualText;
   description?: BilingualText;
-  targetDate: Date;
-  actualDate?: Date;
+  targetDate: string; // ISO date string
+  actualDate?: string; // ISO date string
   status: 'pending' | 'in-progress' | 'completed' | 'delayed' | 'cancelled';
   priority: Priority;
   type: 'deliverable' | 'review' | 'approval' | 'launch' | 'decision' | 'checkpoint';
@@ -55,8 +55,8 @@ export interface IMilestone {
   deliverables?: string[];
   responsibleTeam?: string[];
   percentComplete: number;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
 }
 
 export interface IProject {
@@ -66,12 +66,12 @@ export interface IProject {
   description: BilingualText;
   status: Status;
   priority: Priority;
-  startDate?: Date;
-  endDate?: Date;
+  startDate?: string; // ISO date string
+  endDate?: string; // ISO date string
   tasks: ITask[];
   tags: string[];
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
   teamMembers?: string[];
   progress?: number;
   risks?: IRisk[];
@@ -121,8 +121,8 @@ export interface FilterOptions {
   priority?: Priority[];
   tags?: string[];
   dateRange?: {
-    start: Date;
-    end: Date;
+    start: string; // ISO date string
+    end: string; // ISO date string
   };
   assignee?: string[];
 }
