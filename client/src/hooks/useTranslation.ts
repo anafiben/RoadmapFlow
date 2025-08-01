@@ -207,19 +207,31 @@ export const useTranslation = () => {
   
   const formatDate = (date: Date): string => {
     if (language === 'he') {
-      // Hebrew: DD/MM/YYYY
+      // Hebrew: DD/MM/YYYY (European format)
       return format(date, 'dd/MM/yyyy', { locale: he });
     } else {
-      // English: MM/DD/YYYY
+      // English: MM/DD/YYYY (American format)
       return format(date, 'MM/dd/yyyy');
     }
   };
   
   const formatShortDate = (date: Date): string => {
     if (language === 'he') {
-      return format(date, 'dd/MM');
+      // Hebrew: DD/MM
+      return format(date, 'dd/MM', { locale: he });
     } else {
+      // English: MM/DD
       return format(date, 'MM/dd');
+    }
+  };
+
+  const formatLongDate = (date: Date): string => {
+    if (language === 'he') {
+      // Hebrew: יום שבוע, DD בחודש YYYY
+      return format(date, 'EEEE, dd MMMM yyyy', { locale: he });
+    } else {
+      // English: Weekday, Month DD, YYYY
+      return format(date, 'EEEE, MMMM dd, yyyy');
     }
   };
   
@@ -228,7 +240,18 @@ export const useTranslation = () => {
   };
   
   const toggleLanguage = () => {
-    setLanguage(language === 'he' ? 'en' : 'he');
+    const newLanguage = language === 'he' ? 'en' : 'he';
+    setLanguage(newLanguage);
+    
+    // Update document direction for RTL/LTR
+    document.documentElement.dir = newLanguage === 'he' ? 'rtl' : 'ltr';
+    document.body.dir = newLanguage === 'he' ? 'rtl' : 'ltr';
+    
+    // Persist language preference
+    localStorage.setItem('project-language', newLanguage);
+    
+    // Update HTML lang attribute for accessibility
+    document.documentElement.lang = newLanguage === 'he' ? 'he' : 'en';
   };
   
   const isRTL = language === 'he';
@@ -240,6 +263,7 @@ export const useTranslation = () => {
     toggleLanguage,
     formatDate,
     formatShortDate,
+    formatLongDate,
     getMonths,
     isRTL,
   };

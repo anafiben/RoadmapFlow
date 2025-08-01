@@ -30,6 +30,7 @@ import { IProject } from '@/types';
 import PerformanceTestPanel from '@/components/performance/PerformanceTestPanel';
 import AccessibilityTestPanel from '@/components/accessibility/AccessibilityTestPanel';
 import EdgeCaseTestPanel from '@/components/testing/EdgeCaseTestPanel';
+import BilingualTestPanel from '@/components/testing/BilingualTestPanel';
 
 export default function PerformanceDashboard() {
   const { isRTL } = useTranslation();
@@ -383,10 +384,10 @@ export default function PerformanceDashboard() {
               {isRTL ? 'נגישות' : 'Accessibility'}
             </TabsTrigger>
             <TabsTrigger value="optimization" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
-              {isRTL ? 'אופטימיזציה' : 'Optimization'}
+              {isRTL ? 'מקרי קצה' : 'Edge Cases'}
             </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
-              {isRTL ? 'הגדרות' : 'Settings'}
+            <TabsTrigger value="bilingual" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
+              {isRTL ? 'דו-לשוני' : 'Bilingual'}
             </TabsTrigger>
           </TabsList>
 
@@ -400,6 +401,10 @@ export default function PerformanceDashboard() {
 
           <TabsContent value="optimization" className="space-y-6">
             <EdgeCaseTestPanel />
+          </TabsContent>
+
+          <TabsContent value="bilingual" className="space-y-6">
+            <BilingualTestPanel />
           </TabsContent>
 
           <TabsContent value="overview" className="space-y-6">

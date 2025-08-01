@@ -68,7 +68,7 @@ export const useProjectStore = create<ProjectStore>()(
       // Initial state
       projects: initialProjects,
       filters: {},
-      language: 'he',
+      language: (typeof window !== 'undefined' ? localStorage.getItem('project-language') as 'he' | 'en' : null) || 'he',
       theme: 'dark',
       currentYear: new Date().getFullYear(),
       viewMode: 'year',
@@ -101,7 +101,15 @@ export const useProjectStore = create<ProjectStore>()(
 
       clearFilters: () => set({ filters: {} }),
 
-      setLanguage: (language) => set({ language }),
+      setLanguage: (language) => {
+        set({ language });
+        // Persist to localStorage
+        localStorage.setItem('project-language', language);
+        // Update document attributes
+        document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
+        document.body.dir = language === 'he' ? 'rtl' : 'ltr';
+        document.documentElement.lang = language === 'he' ? 'he' : 'en';
+      },
 
       toggleTheme: () => set((state) => ({
         theme: state.theme === 'dark' ? 'light' : 'dark'

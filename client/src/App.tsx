@@ -50,7 +50,15 @@ function Router() {
 }
 
 function AppContent() {
-  const { isRTL, t } = useTranslation();
+  const { isRTL, t, language } = useTranslation();
+  
+  // Initialize language settings on app load
+  useEffect(() => {
+    // Set initial document direction and language
+    document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
+    document.body.dir = language === 'he' ? 'rtl' : 'ltr';
+    document.documentElement.lang = language === 'he' ? 'he' : 'en';
+  }, [language]);
   // Temporarily disable authentication for testing
   // const { isAuthenticated, user } = useAuth();
   // const { startTimeout } = useSessionTimeout(30, 5); // 30 min timeout, 5 min warning
