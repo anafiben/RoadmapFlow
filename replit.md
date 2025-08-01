@@ -165,3 +165,35 @@ The application implements enterprise-grade security features:
 - **Data Validation**: Zod schema validation for all API inputs
 - **Error Handling**: Safe error messages that don't leak sensitive information
 - **Account Security**: Failed login attempt tracking and account locking
+
+## Testing Architecture
+
+The application includes comprehensive automated testing infrastructure:
+
+**Testing Framework:**
+- **Vitest**: Modern testing framework with jsdom environment
+- **React Testing Library**: Component testing with user-centric approach
+- **Jest DOM**: Additional matchers for DOM element testing
+- **TypeScript Support**: Full type safety in test files
+
+**Test Categories:**
+- **Unit Tests**: Store actions, utility functions, validation logic
+- **Component Tests**: UI component behavior and rendering
+- **Integration Tests**: Feature workflows and user interactions
+- **Edge Case Tests**: Boundary conditions and error scenarios
+- **Bilingual Tests**: Hebrew/English language switching functionality
+- **Performance Tests**: Large dataset handling and optimization validation
+
+**Test Coverage:**
+- **Store Management**: Project CRUD operations, filters, language/theme switching
+- **Date Utilities**: Hebrew/English date formatting, validation, edge cases
+- **Validation Functions**: Data sanitization, special character handling, JSON import
+- **Language Utilities**: RTL/LTR detection, Hebrew text validation, mixed content
+- **Accessibility Testing**: WCAG compliance, keyboard navigation, screen reader support
+- **Security Testing**: Input validation, XSS prevention, data sanitization
+
+**Test Data Management:**
+- **Mock Data**: Realistic project data with Hebrew/English content
+- **Edge Cases**: Extreme values, corrupted data, invalid inputs
+- **Test Utilities**: Helper functions for common test scenarios
+- **Data TestIDs**: Strategic test identifiers for reliable element selection

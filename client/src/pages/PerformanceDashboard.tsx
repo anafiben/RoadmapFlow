@@ -31,6 +31,7 @@ import PerformanceTestPanel from '@/components/performance/PerformanceTestPanel'
 import AccessibilityTestPanel from '@/components/accessibility/AccessibilityTestPanel';
 import EdgeCaseTestPanel from '@/components/testing/EdgeCaseTestPanel';
 import BilingualTestPanel from '@/components/testing/BilingualTestPanel';
+import TestRunner from '@/components/testing/TestRunner';
 
 export default function PerformanceDashboard() {
   const { isRTL } = useTranslation();
@@ -389,6 +390,9 @@ export default function PerformanceDashboard() {
             <TabsTrigger value="bilingual" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
               {isRTL ? 'דו-לשוני' : 'Bilingual'}
             </TabsTrigger>
+            <TabsTrigger value="unit-tests" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
+              {isRTL ? 'בדיקות יחידה' : 'Unit Tests'}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="testing" className="space-y-6">
@@ -405,6 +409,10 @@ export default function PerformanceDashboard() {
 
           <TabsContent value="bilingual" className="space-y-6">
             <BilingualTestPanel />
+          </TabsContent>
+
+          <TabsContent value="unit-tests" className="space-y-6">
+            <TestRunner />
           </TabsContent>
 
           <TabsContent value="overview" className="space-y-6">
