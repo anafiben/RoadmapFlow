@@ -29,8 +29,18 @@ export default function Header() {
             </div>
           </div>
           
+          {/* Mobile Menu Button */}
+          <button 
+            className="md:hidden p-2 text-slate-300 hover:text-primary transition-colors"
+            aria-label="Toggle navigation menu"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          
           {/* Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden md:flex items-center gap-6" role="navigation" aria-label="Main navigation">
             <a href="/" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <LayoutDashboard className="w-4 h-4" />
               {t('dashboard')}
@@ -68,10 +78,12 @@ export default function Header() {
           <div className="flex items-center gap-3">
             <Button 
               onClick={openAddProjectModal}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-2"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground flex items-center gap-2 min-h-[44px] px-4"
+              aria-label={`${t('newProject')} - Create new project`}
             >
-              <Plus className="w-4 h-4" />
-              {t('newProject')}
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{t('newProject')}</span>
+              <span className="sm:hidden">+</span>
             </Button>
             <Button variant="ghost" size="sm" className="p-2 text-slate-400 hover:text-slate-200">
               <Bell className="w-5 h-5" />

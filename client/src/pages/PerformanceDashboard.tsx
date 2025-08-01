@@ -28,6 +28,7 @@ import { useMemoryMonitor, useFPSMonitor } from '@/utils/performance';
 import { DatabaseManager } from '@/db/indexedDB';
 import { IProject } from '@/types';
 import PerformanceTestPanel from '@/components/performance/PerformanceTestPanel';
+import AccessibilityTestPanel from '@/components/accessibility/AccessibilityTestPanel';
 
 export default function PerformanceDashboard() {
   const { isRTL } = useTranslation();
@@ -69,8 +70,8 @@ export default function PerformanceDashboard() {
         status: statuses[Math.floor(Math.random() * statuses.length)] as any,
         priority: priorities[Math.floor(Math.random() * priorities.length)] as any,
         progress: Math.floor(Math.random() * 101),
-        startDate: new Date(2024, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1).toISOString(),
-        endDate: new Date(2025, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1).toISOString(),
+        startDate: new Date(2024, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1),
+        endDate: new Date(2025, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1),
         teamMembers: Array.from(
           { length: Math.floor(Math.random() * 4) + 1 }, 
           () => teamMembers[Math.floor(Math.random() * teamMembers.length)]
@@ -373,23 +374,27 @@ export default function PerformanceDashboard() {
 
         {/* Tabs for Different Views */}
         <Tabs defaultValue="testing" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-surface-200/30 mb-6">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-primary/20 text-slate-300">
-              {isRTL ? 'סקירה כללית' : 'Overview'}
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-surface-200/30 mb-6">
+            <TabsTrigger value="testing" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
+              {isRTL ? 'ביצועים' : 'Performance'}
             </TabsTrigger>
-            <TabsTrigger value="testing" className="data-[state=active]:bg-primary/20 text-slate-300">
-              {isRTL ? 'בדיקות' : 'Testing'}
+            <TabsTrigger value="accessibility" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
+              {isRTL ? 'נגישות' : 'Accessibility'}
             </TabsTrigger>
-            <TabsTrigger value="optimization" className="data-[state=active]:bg-primary/20 text-slate-300">
+            <TabsTrigger value="optimization" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
               {isRTL ? 'אופטימיזציה' : 'Optimization'}
             </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-primary/20 text-slate-300">
+            <TabsTrigger value="settings" className="data-[state=active]:bg-primary/20 text-slate-300 text-sm md:text-base">
               {isRTL ? 'הגדרות' : 'Settings'}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="testing" className="space-y-6">
             <PerformanceTestPanel />
+          </TabsContent>
+
+          <TabsContent value="accessibility" className="space-y-6">
+            <AccessibilityTestPanel />
           </TabsContent>
 
           <TabsContent value="overview" className="space-y-6">
