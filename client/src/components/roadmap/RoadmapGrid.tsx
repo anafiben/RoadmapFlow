@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { VariableSizeList as List } from 'react-window';
+import AutoSizer from 'react-virtualized-auto-sizer';
 import { useProjects } from '@/hooks/useProjects';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Button } from '@/components/ui/button';
@@ -6,9 +8,10 @@ import { Grip, Grid3x3 } from 'lucide-react';
 import ProjectRow from './ProjectRow';
 import ListView from './ListView';
 import DragDropRoadmapGrid from './DragDropRoadmapGrid';
+import { PROJECT_ROW_HEIGHT, HEADER_HEIGHT } from '@/constants/dimensions';
 import '@/styles/roadmap.css';
 
-export default function RoadmapGrid() {
+function RoadmapGrid() {
   const { filteredProjects, viewMode, zoomLevel } = useProjects();
   const { getMonths, t, isRTL } = useTranslation();
   const [isDragMode, setIsDragMode] = useState(false);
@@ -95,12 +98,13 @@ export default function RoadmapGrid() {
           transformOrigin: 'top left'
         }}
       >
-        {/* Grid Container */}
+        {/* Grid Header */}
         <div 
-          className="grid gap-0 border border-surface-200/50 rounded-lg overflow-hidden bg-surface-100/30 backdrop-blur"
+          className="grid gap-0 border border-surface-200/50 rounded-t-lg overflow-hidden bg-surface-100/30 backdrop-blur"
           style={{
             gridTemplateColumns: `250px repeat(${viewMonths.length}, 1fr)`,
-            direction: isRTL ? 'rtl' : 'ltr'
+            direction: isRTL ? 'rtl' : 'ltr',
+            height: HEADER_HEIGHT
           }}
         >
           {/* Header Row */}
@@ -118,27 +122,41 @@ export default function RoadmapGrid() {
               {month}
             </div>
           ))}
+        </div>
 
-          {/* Project Rows */}
+        {/* Virtual Grid Body */}
+        <div className="border border-t-0 border-surface-200/50 rounded-b-lg overflow-hidden" style={{ height: '600px' }}>
           {filteredProjects.length === 0 ? (
-            <div 
-              className="col-span-full p-8 text-center text-slate-400"
-              style={{ gridColumn: '1 / -1' }}
-            >
+            <div className="p-8 text-center text-slate-400">
               {t('noProjectsFound')}
             </div>
           ) : (
-            filteredProjects.map((project) => (
-              <ProjectRow 
-                key={project.id} 
-                project={project} 
-                viewMode={viewMode}
-                monthsToShow={viewMonths.length}
-              />
-            ))
+            <AutoSizer disableHeight>
+              {({ width }) => (
+                <List
+                  height={600}
+                  itemCount={filteredProjects.length}
+                  itemSize={() => PROJECT_ROW_HEIGHT}
+                  width={width}
+                  overscanCount={3}
+                >
+                  {({ index, style }) => (
+                    <div style={style}>
+                      <ProjectRow 
+                        project={filteredProjects[index]} 
+                        viewMode={viewMode}
+                        monthsToShow={viewMonths.length}
+                      />
+                    </div>
+                  )}
+                </List>
+              )}
+            </AutoSizer>
           )}
         </div>
       </div>
     </div>
   );
 }
+
+export default React.memo(RoadmapGrid);
