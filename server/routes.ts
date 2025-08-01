@@ -69,7 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Input sanitization middleware
   app.use(sanitizeInput);
 
-  // Auth middleware - temporarily disabled
+  // Auth middleware - temporarily disabled for testing
   // await setupAuth(app);
 
   // Error handling wrapper
