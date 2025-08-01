@@ -1,6 +1,6 @@
 # Overview
 
-This is a Hebrew RTL project management application called "מפת דרכים - פרויקטים 2025" (Roadmap - Projects 2025). It's built as a full-stack web application with a React frontend and Express backend, designed specifically for Hebrew-speaking development teams. The application provides advanced project management capabilities with native RTL support, modern UI components, real-time data management features, and comprehensive performance optimizations for handling 1000+ projects with virtual scrolling, caching, and intelligent data management.
+This is a Hebrew RTL project management application called "מפת דרכים - פרויקטים 2025" (Roadmap - Projects 2025). It's built as a full-stack web application with a React frontend and Express backend, designed specifically for Hebrew-speaking development teams. The application provides advanced project management capabilities with native RTL support, modern UI components, real-time data management features, comprehensive performance optimizations for handling 1000+ projects with virtual scrolling, caching, intelligent data management, and enterprise-grade security features including authentication, authorization, audit logging, and security monitoring.
 
 # User Preferences
 
@@ -61,18 +61,24 @@ The backend structure includes:
 
 The application uses Drizzle ORM with PostgreSQL:
 
-- **Users table** with authentication fields and profile information
+- **Users table** with authentication fields, profile information, and security features
 - **Projects table** with status tracking, progress, team members, and date management
 - **Tasks table** linked to projects with priority, status, and assignment features
+- **Audit logs table** for tracking all user actions and system events
+- **Security events table** for monitoring suspicious activities and security incidents
+- **Sessions table** for secure session management with PostgreSQL storage
 - **UUID primary keys** for all entities
-- **JSONB fields** for flexible data like team member arrays
+- **JSONB fields** for flexible data like team member arrays and event details
 - **Timestamp tracking** for creation and update times
+- **Security fields** for failed login attempts, account locking, and role-based access
 
 The schema supports:
-- User management with optional profile fields
-- Project lifecycle management with status progression
-- Task assignment and priority management
-- Team collaboration features
+- User management with role-based permissions (admin, user, viewer)
+- Project lifecycle management with ownership and access controls
+- Task assignment and priority management with user permissions
+- Team collaboration features with security boundaries
+- Comprehensive audit trail for compliance and monitoring
+- Security event tracking for threat detection and response
 
 ## RTL and Internationalization
 
@@ -119,7 +125,7 @@ The application is optimized for handling large datasets (1000+ projects) throug
 
 ## Development Workflow
 
-The project uses modern development practices with performance monitoring:
+The project uses modern development practices with performance monitoring and security:
 
 - **TypeScript** for type safety across frontend and backend
 - **ESModule** format throughout the codebase
@@ -128,3 +134,34 @@ The project uses modern development practices with performance monitoring:
 - **Environment-aware** configuration for development vs production
 - **Performance Testing**: Dedicated dashboard for testing with large datasets
 - **Monitoring Integration**: Real-time performance metrics and alerts
+- **Security Testing**: Comprehensive security dashboard for monitoring threats
+- **Authentication Flow**: Replit Auth integration with session management
+- **Authorization System**: Role-based permissions with route-level protection
+
+## Security Architecture
+
+The application implements enterprise-grade security features:
+
+**Authentication & Authorization:**
+- **Replit Auth Integration**: Secure OpenID Connect authentication
+- **Role-Based Access Control**: Admin, User, and Viewer roles with specific permissions
+- **Session Management**: Secure session storage with PostgreSQL and automatic timeout
+- **Permission System**: Fine-grained permissions for read, write, delete, and admin operations
+
+**Security Monitoring:**
+- **Audit Logging**: Comprehensive tracking of all user actions and system events
+- **Security Events**: Real-time monitoring of suspicious activities and threats
+- **Security Dashboard**: Admin interface for monitoring security status and events
+- **Session Timeout**: Automatic session expiration with warning system
+
+**Input Security:**
+- **Input Sanitization**: Server-side and client-side XSS prevention with DOMPurify
+- **SQL Injection Protection**: Parameterized queries with Drizzle ORM
+- **Rate Limiting**: IP-based rate limiting for API endpoints
+- **CSRF Protection**: Secure headers and origin validation
+
+**Data Protection:**
+- **Secure Headers**: Helmet.js for security headers including CSP
+- **Data Validation**: Zod schema validation for all API inputs
+- **Error Handling**: Safe error messages that don't leak sensitive information
+- **Account Security**: Failed login attempt tracking and account locking

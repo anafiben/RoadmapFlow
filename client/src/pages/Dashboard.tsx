@@ -242,7 +242,6 @@ export default function Dashboard() {
           onAddRisk={(riskData) => addRisk(filteredProjects[0]?.id || '', riskData)}
           onUpdateRisk={(riskId, updates) => updateRisk(filteredProjects[0]?.id || '', riskId, updates)}
           onDeleteRisk={(riskId) => deleteRisk(filteredProjects[0]?.id || '', riskId)}
-          onClose={() => setShowRiskMatrix(false)}
         />
       )}
 
