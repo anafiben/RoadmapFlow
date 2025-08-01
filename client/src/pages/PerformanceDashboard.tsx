@@ -27,6 +27,7 @@ import { useCacheAnalytics } from '@/hooks/useCache';
 import { useMemoryMonitor, useFPSMonitor } from '@/utils/performance';
 import { DatabaseManager } from '@/db/indexedDB';
 import { IProject } from '@/types';
+import PerformanceTestPanel from '@/components/performance/PerformanceTestPanel';
 
 export default function PerformanceDashboard() {
   const { isRTL } = useTranslation();
@@ -75,8 +76,11 @@ export default function PerformanceDashboard() {
           () => teamMembers[Math.floor(Math.random() * teamMembers.length)]
         ),
         tags: [`tag-${Math.floor(Math.random() * 10)}`, `category-${Math.floor(Math.random() * 5)}`],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        tasks: [],
+        risks: [],
+        milestones: [],
+        createdAt: new Date(),
+        updatedAt: new Date()
       }));
     };
 
@@ -349,35 +353,96 @@ export default function PerformanceDashboard() {
             </CardHeader>
             <CardContent>
               {viewMode === 'virtualized' ? (
-                <LazyWrapper
-                  component={VirtualizedProjectList}
+                <VirtualizedProjectList
                   projects={projectsToShow}
                   onProjectClick={handleProjectClick}
                   enableLazyLoading={enableLazyLoading}
                   batchSize={batchSize}
-                  fallback={<ComponentLoadingSkeleton height="h-96" />}
                 />
               ) : (
-                <LazyWrapper
-                  component={PaginatedProjectList}
+                <PaginatedProjectList
                   projects={projectsToShow}
                   onProjectClick={handleProjectClick}
                   enableCaching={enableCaching}
                   defaultPageSize={batchSize}
-                  fallback={<ComponentLoadingSkeleton height="h-96" />}
                 />
               )}
             </CardContent>
           </Card>
         </div>
 
-        {/* Performance Monitor */}
-        {showPerformanceMonitor && (
-          <PerformanceMonitor 
-            autoRefresh={true}
-            refreshInterval={5000}
-          />
-        )}
+        {/* Tabs for Different Views */}
+        <Tabs defaultValue="testing" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 bg-surface-200/30 mb-6">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-primary/20 text-slate-300">
+              {isRTL ? 'סקירה כללית' : 'Overview'}
+            </TabsTrigger>
+            <TabsTrigger value="testing" className="data-[state=active]:bg-primary/20 text-slate-300">
+              {isRTL ? 'בדיקות' : 'Testing'}
+            </TabsTrigger>
+            <TabsTrigger value="optimization" className="data-[state=active]:bg-primary/20 text-slate-300">
+              {isRTL ? 'אופטימיזציה' : 'Optimization'}
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="data-[state=active]:bg-primary/20 text-slate-300">
+              {isRTL ? 'הגדרות' : 'Settings'}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="testing" className="space-y-6">
+            <PerformanceTestPanel />
+          </TabsContent>
+
+          <TabsContent value="overview" className="space-y-6">
+            {/* Performance Monitor */}
+            {showPerformanceMonitor && (
+              <PerformanceMonitor 
+                autoRefresh={true}
+                refreshInterval={5000}
+              />
+            )}
+          </TabsContent>
+
+          <TabsContent value="optimization" className="space-y-6">
+            <Card className="bg-surface-100/30 backdrop-blur border-surface-200/50">
+              <CardHeader>
+                <CardTitle className="text-lg text-slate-200">
+                  {isRTL ? 'אופטימיזציה אוטומטית' : 'Automatic Optimization'}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-slate-300">
+                  {isRTL 
+                    ? 'הכלים לאופטימיזציה אוטומטית יהיו זמינים בקרוב'
+                    : 'Automatic optimization tools will be available soon'}
+                </p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="settings" className="space-y-6">
+            <Card className="bg-surface-100/30 backdrop-blur border-surface-200/50">
+              <CardHeader>
+                <CardTitle className="text-lg text-slate-200">
+                  {isRTL ? 'הגדרות מתקדמות' : 'Advanced Settings'}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="performance-monitor"
+                      checked={showPerformanceMonitor}
+                      onCheckedChange={setShowPerformanceMonitor}
+                    />
+                    <Label htmlFor="performance-monitor" className="text-sm text-slate-300">
+                      {isRTL ? 'הצג מוניטור ביצועים' : 'Show Performance Monitor'}
+                    </Label>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </main>
     </div>
   );
