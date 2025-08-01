@@ -1,7 +1,13 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
+import { enableMapSet } from 'immer';
+import debounce from 'lodash/debounce';
 import { IProject, IRisk, IMilestone, Status } from '@/types';
 import { initialProjects } from '@/data/initialProjects';
+
+// Enable MapSet plugin for Immer to support Map and Set
+enableMapSet();
 
 export type ViewMode = 'year' | 'quarter' | 'multi-year' | 'list';
 
@@ -22,9 +28,13 @@ interface ProjectStore {
   viewMode: ViewMode;
   zoomLevel: number;
   
-  // Performance cache (private)
-  _lastCacheKey?: string;
-  _cachedFilteredProjects?: IProject[];
+  // Add cache
+  _filteredProjectsCache: Map<string, IProject[]>;
+  _lastCacheKey: string | null;
+  
+  // Add loading states
+  isLoading: boolean;
+  error: string | null;
   
   // Actions
   addProject: (project: IProject) => void;
@@ -32,6 +42,7 @@ interface ProjectStore {
   deleteProject: (id: string) => void;
   setFilter: (key: keyof ProjectFilters, value: any) => void;
   setFilters: (filters: Partial<ProjectFilters>) => void;
+  setFiltersDebounced: (filters: Partial<ProjectFilters>) => void;
   clearFilters: () => void;
   setLanguage: (language: 'he' | 'en') => void;
   toggleTheme: () => void;
@@ -62,9 +73,14 @@ interface ProjectStore {
   };
 }
 
+// Create debounced setter outside of store
+const debouncedSetFilters = debounce((setFilters: (filters: Partial<ProjectFilters>) => void, filters: Partial<ProjectFilters>) => {
+  setFilters(filters);
+}, 300);
+
 export const useProjectStore = create<ProjectStore>()(
   persist(
-    (set, get) => ({
+    immer((set, get) => ({
       // Initial state
       projects: initialProjects,
       filters: {},
@@ -73,173 +89,184 @@ export const useProjectStore = create<ProjectStore>()(
       currentYear: new Date().getFullYear(),
       viewMode: 'year',
       zoomLevel: 100,
+      
+      // Cache initialization
+      _filteredProjectsCache: new Map<string, IProject[]>(),
+      _lastCacheKey: null,
+      
+      // Loading states
+      isLoading: false,
+      error: null,
 
       // Actions
-      addProject: (project) => set((state) => ({ 
-        projects: [...state.projects, project] 
-      })),
+      addProject: (project) => set((state) => {
+        state.projects.push(project);
+        state._filteredProjectsCache.clear();
+      }),
 
-      updateProject: (id, updates) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p
-        )
-      })),
+      updateProject: (id, updates) => set((state) => {
+        const project = state.projects.find(p => p.id === id);
+        if (project) {
+          Object.assign(project, updates, { updatedAt: new Date().toISOString() });
+          state._filteredProjectsCache.clear();
+        }
+      }),
 
-      deleteProject: (id) => set((state) => ({
-        projects: state.projects.filter(p => p.id !== id)
-      })),
+      deleteProject: (id) => set((state) => {
+        const index = state.projects.findIndex(p => p.id === id);
+        if (index !== -1) {
+          state.projects.splice(index, 1);
+          state._filteredProjectsCache.clear();
+        }
+      }),
 
-      clearProjects: () => set({ projects: [] }),
+      setFilter: (key, value) => set((state) => {
+        state.filters[key] = value;
+        state._filteredProjectsCache.clear();
+      }),
 
-      setFilter: (key, value) => set((state) => ({
-        filters: { ...state.filters, [key]: value }
-      })),
+      setFilters: (newFilters) => set((state) => {
+        Object.assign(state.filters, newFilters);
+        state._filteredProjectsCache.clear();
+      }),
 
-      setFilters: (newFilters) => set((state) => ({
-        filters: { ...state.filters, ...newFilters }
-      })),
+      setFiltersDebounced: (filters: Partial<ProjectFilters>) => {
+        debouncedSetFilters(get().setFilters, filters);
+      },
 
-      clearFilters: () => set({ filters: {} }),
+      clearFilters: () => set((state) => {
+        state.filters = {};
+        state._filteredProjectsCache.clear();
+      }),
 
-      setLanguage: (language) => {
-        set({ language });
+      setLanguage: (language) => set((state) => {
+        state.language = language;
         // Persist to localStorage
         localStorage.setItem('project-language', language);
         // Update document attributes
         document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr';
         document.body.dir = language === 'he' ? 'rtl' : 'ltr';
         document.documentElement.lang = language === 'he' ? 'he' : 'en';
-      },
+      }),
 
-      toggleTheme: () => set((state) => ({
-        theme: state.theme === 'dark' ? 'light' : 'dark'
-      })),
+      toggleTheme: () => set((state) => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      }),
 
-      setCurrentYear: (year) => set({ currentYear: year }),
+      setCurrentYear: (year) => set((state) => {
+        state.currentYear = year;
+        state._filteredProjectsCache.clear();
+      }),
       
-      setViewMode: (mode) => set({ viewMode: mode }),
+      setViewMode: (mode) => set((state) => {
+        state.viewMode = mode;
+      }),
       
-      setZoomLevel: (level) => set({ zoomLevel: Math.max(50, Math.min(150, level)) }),
+      setZoomLevel: (level) => set((state) => {
+        state.zoomLevel = Math.max(50, Math.min(150, level));
+      }),
 
       // Risk management
-      addRisk: (projectId, riskData) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === projectId 
-            ? { 
-                ...p, 
-                risks: [
-                  ...(p.risks || []), 
-                  {
-                    ...riskData,
-                    id: crypto.randomUUID(),
-                    projectId,
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                  }
-                ],
-                updatedAt: new Date().toISOString()
-              }
-            : p
-        )
-      })),
+      addRisk: (projectId, riskData) => set((state) => {
+        const project = state.projects.find(p => p.id === projectId);
+        if (project) {
+          if (!project.risks) project.risks = [];
+          project.risks.push({
+            ...riskData,
+            id: crypto.randomUUID(),
+            projectId,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+          project.updatedAt = new Date().toISOString();
+          state._filteredProjectsCache.clear();
+        }
+      }),
 
-      updateRisk: (projectId, riskId, updates) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === projectId 
-            ? { 
-                ...p, 
-                risks: p.risks?.map(r => 
-                  r.id === riskId ? { ...r, ...updates, updatedAt: new Date().toISOString() } : r
-                ) || [],
-                updatedAt: new Date().toISOString()
-              }
-            : p
-        )
-      })),
+      updateRisk: (projectId, riskId, updates) => set((state) => {
+        const project = state.projects.find(p => p.id === projectId);
+        if (project && project.risks) {
+          const risk = project.risks.find(r => r.id === riskId);
+          if (risk) {
+            Object.assign(risk, updates, { updatedAt: new Date().toISOString() });
+            project.updatedAt = new Date().toISOString();
+            state._filteredProjectsCache.clear();
+          }
+        }
+      }),
 
-      deleteRisk: (projectId, riskId) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === projectId 
-            ? { 
-                ...p, 
-                risks: p.risks?.filter(r => r.id !== riskId) || [],
-                updatedAt: new Date().toISOString()
-              }
-            : p
-        )
-      })),
+      deleteRisk: (projectId, riskId) => set((state) => {
+        const project = state.projects.find(p => p.id === projectId);
+        if (project && project.risks) {
+          const index = project.risks.findIndex(r => r.id === riskId);
+          if (index !== -1) {
+            project.risks.splice(index, 1);
+            project.updatedAt = new Date().toISOString();
+            state._filteredProjectsCache.clear();
+          }
+        }
+      }),
 
       // Milestone management
-      addMilestone: (projectId, milestoneData) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === projectId 
-            ? { 
-                ...p, 
-                milestones: [
-                  ...(p.milestones || []), 
-                  {
-                    ...milestoneData,
-                    id: crypto.randomUUID(),
-                    projectId,
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                  }
-                ],
-                updatedAt: new Date().toISOString()
-              }
-            : p
-        )
-      })),
+      addMilestone: (projectId, milestoneData) => set((state) => {
+        const project = state.projects.find(p => p.id === projectId);
+        if (project) {
+          if (!project.milestones) project.milestones = [];
+          project.milestones.push({
+            ...milestoneData,
+            id: crypto.randomUUID(),
+            projectId,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+          project.updatedAt = new Date().toISOString();
+          state._filteredProjectsCache.clear();
+        }
+      }),
 
-      updateMilestone: (projectId, milestoneId, updates) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === projectId 
-            ? { 
-                ...p, 
-                milestones: p.milestones?.map(m => 
-                  m.id === milestoneId ? { ...m, ...updates, updatedAt: new Date().toISOString() } : m
-                ) || [],
-                updatedAt: new Date().toISOString()
-              }
-            : p
-        )
-      })),
+      updateMilestone: (projectId, milestoneId, updates) => set((state) => {
+        const project = state.projects.find(p => p.id === projectId);
+        if (project && project.milestones) {
+          const milestone = project.milestones.find(m => m.id === milestoneId);
+          if (milestone) {
+            Object.assign(milestone, updates, { updatedAt: new Date().toISOString() });
+            project.updatedAt = new Date().toISOString();
+            state._filteredProjectsCache.clear();
+          }
+        }
+      }),
 
-      deleteMilestone: (projectId, milestoneId) => set((state) => ({
-        projects: state.projects.map(p => 
-          p.id === projectId 
-            ? { 
-                ...p, 
-                milestones: p.milestones?.filter(m => m.id !== milestoneId) || [],
-                updatedAt: new Date().toISOString()
-              }
-            : p
-        )
-      })),
+      deleteMilestone: (projectId, milestoneId) => set((state) => {
+        const project = state.projects.find(p => p.id === projectId);
+        if (project && project.milestones) {
+          const index = project.milestones.findIndex(m => m.id === milestoneId);
+          if (index !== -1) {
+            project.milestones.splice(index, 1);
+            project.updatedAt = new Date().toISOString();
+            state._filteredProjectsCache.clear();
+          }
+        }
+      }),
 
-      // Computed getters with memoization
+      // Computed getters with caching
       getFilteredProjects: () => {
         const state = get();
-        const { projects, filters, currentYear } = state;
-        
-        // Create a cache key based on filters and projects
-        const cacheKey = JSON.stringify({ 
-          filters, 
-          currentYear, 
-          projectsLength: projects.length,
-          lastUpdated: Math.max(...projects.map(p => typeof p.updatedAt === 'string' ? new Date(p.updatedAt).getTime() : 0))
+        const cacheKey = JSON.stringify({
+          filters: state.filters,
+          currentYear: state.currentYear,
+          projectCount: state.projects.length
         });
         
-        // Simple memoization - in production, consider using a more robust solution
-        if (state._lastCacheKey === cacheKey && state._cachedFilteredProjects) {
-          return state._cachedFilteredProjects;
+        // Check cache
+        if (state._lastCacheKey === cacheKey && state._filteredProjectsCache.has(cacheKey)) {
+          return state._filteredProjectsCache.get(cacheKey)!;
         }
         
-        let filtered = [...projects];
+        let filtered = [...state.projects];
 
         // Filter by search term
-        if (filters.search) {
-          const searchTerm = filters.search.toLowerCase();
+        if (state.filters.search) {
+          const searchTerm = state.filters.search.toLowerCase();
           filtered = filtered.filter(p => 
             p.title.hebrew.toLowerCase().includes(searchTerm) ||
             p.title.english.toLowerCase().includes(searchTerm) ||
@@ -250,34 +277,38 @@ export const useProjectStore = create<ProjectStore>()(
         }
 
         // Filter by status
-        if (filters.status) {
-          filtered = filtered.filter(p => p.status === filters.status);
+        if (state.filters.status) {
+          filtered = filtered.filter(p => p.status === state.filters.status);
         }
 
         // Filter by month
-        if (filters.month !== undefined) {
+        if (state.filters.month !== undefined) {
           filtered = filtered.filter(p => {
             if (!p.startDate) return false;
-            return new Date(p.startDate).getMonth() === filters.month;
+            return new Date(p.startDate).getMonth() === state.filters.month;
           });
         }
 
         // Filter by year
-        if (filters.year) {
+        if (state.filters.year) {
           filtered = filtered.filter(p => {
             if (!p.startDate) return false;
-            return new Date(p.startDate).getFullYear() === filters.year;
+            return new Date(p.startDate).getFullYear() === state.filters.year;
           });
         } else {
           // Default to current year if no year filter
           filtered = filtered.filter(p => {
             if (!p.startDate) return true;
-            return new Date(p.startDate).getFullYear() === currentYear;
+            return new Date(p.startDate).getFullYear() === state.currentYear;
           });
         }
 
-        // Cache the result
-        set({ _lastCacheKey: cacheKey, _cachedFilteredProjects: filtered });
+        // Cache result before returning
+        set((state) => {
+          state._filteredProjectsCache.set(cacheKey, filtered);
+          state._lastCacheKey = cacheKey;
+        });
+        
         return filtered;
       },
 
@@ -293,7 +324,7 @@ export const useProjectStore = create<ProjectStore>()(
           delayed: projects.filter(p => p.status === 'delayed').length,
         };
       }
-    }),
+    })),
     {
       name: 'project-store',
       storage: createJSONStorage(() => localStorage),
@@ -302,8 +333,20 @@ export const useProjectStore = create<ProjectStore>()(
         language: state.language,
         theme: state.theme,
         currentYear: state.currentYear,
-        // Don't persist filters as they should reset on page load
+        viewMode: state.viewMode,
+        zoomLevel: state.zoomLevel,
+        // Don't persist filters, cache, or loading states as they should reset on page load
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          // Reinitialize cache after rehydration
+          state._filteredProjectsCache = new Map<string, IProject[]>();
+          state._lastCacheKey = null;
+          state.isLoading = false;
+          state.error = null;
+          state.filters = {};
+        }
+      },
     }
   )
 );
