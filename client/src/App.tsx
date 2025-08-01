@@ -27,6 +27,7 @@ import Reports from "@/pages/Reports";
 import SmartSearchDemo from "@/pages/SmartSearchDemo";
 import PerformanceDashboard from "@/pages/PerformanceDashboard";
 import SecurityDashboard from "@/components/security/SecurityDashboard";
+import Collaboration from "@/pages/Collaboration";
 import "@/styles/rtl.css";
 
 function Router() {
@@ -35,17 +36,16 @@ function Router() {
 
   // Show authenticated routes directly for now
   return (
-    <div>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/roadmap" component={Roadmap} />
-        <Route path="/reports" component={Reports} />
-        <Route path="/search" component={SmartSearchDemo} />
-        <Route path="/performance" component={PerformanceDashboard} />
-        <Route path="/security" component={SecurityDashboard} />
-        <Route component={NotFound} />
-      </Switch>
-    </div>
+    <Switch>
+      <Route path="/" component={Dashboard} />
+      <Route path="/roadmap" component={Roadmap} />
+      <Route path="/reports" component={Reports} />
+      <Route path="/search" component={SmartSearchDemo} />
+      <Route path="/performance" component={PerformanceDashboard} />
+      <Route path="/security" component={SecurityDashboard} />
+      <Route path="/collaboration" component={Collaboration} />
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 

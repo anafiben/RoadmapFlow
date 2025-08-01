@@ -47,6 +47,10 @@ export default function Header() {
               <Search className="w-4 h-4" />
               {isRTL ? 'חיפוש חכם' : 'Smart Search'}
             </a>
+            <a href="/collaboration" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              {isRTL ? 'שיתוף פעולה' : 'Collaboration'}
+            </a>
             <a href="/performance" className="text-slate-300 hover:text-primary transition-colors flex items-center gap-2">
               <Activity className="w-4 h-4" />
               {isRTL ? 'ביצועים' : 'Performance'}

@@ -32,7 +32,10 @@ const generalLimiter = rateLimit({
   message: {
     error: "Too many requests, please try again later.",
     code: "RATE_LIMIT_EXCEEDED"
-  }
+  },
+  skip: (req) => req.ip === '::1' || req.ip === '127.0.0.1', // Skip for localhost
+  standardHeaders: true,
+  legacyHeaders: false
 });
 
 const strictLimiter = rateLimit({
