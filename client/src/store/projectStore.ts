@@ -32,7 +32,7 @@ interface ProjectStore {
   _filteredProjectsCache: Map<string, IProject[]>;
   _lastCacheKey: string | null;
   
-  // Add loading states
+  // Loading states
   isLoading: boolean;
   error: string | null;
   
@@ -49,6 +49,10 @@ interface ProjectStore {
   setCurrentYear: (year: number) => void;
   setViewMode: (mode: ViewMode) => void;
   setZoomLevel: (level: number) => void;
+  
+  // Loading and error actions
+  setLoading: (loading: boolean) => void;
+  setError: (error: string | null) => void;
   
   // Risk management
   addRisk: (projectId: string, risk: Omit<IRisk, 'id' | 'projectId' | 'createdAt' | 'updatedAt'>) => void;
@@ -99,24 +103,52 @@ export const useProjectStore = create<ProjectStore>()(
       error: null,
 
       // Actions
-      addProject: (project) => set((state) => {
-        state.projects.push(project);
-        state._filteredProjectsCache.clear();
+      addProject: (projectData) => set((state) => {
+        state.isLoading = true;
+        state.error = null;
+        try {
+          state.projects.push(projectData);
+          state._filteredProjectsCache.clear();
+          state.isLoading = false;
+        } catch (error) {
+          state.error = 'Failed to add project';
+          state.isLoading = false;
+        }
       }),
 
       updateProject: (id, updates) => set((state) => {
-        const project = state.projects.find(p => p.id === id);
-        if (project) {
-          Object.assign(project, updates, { updatedAt: new Date().toISOString() });
-          state._filteredProjectsCache.clear();
+        state.isLoading = true;
+        state.error = null;
+        try {
+          const project = state.projects.find(p => p.id === id);
+          if (project) {
+            Object.assign(project, updates, { updatedAt: new Date().toISOString() });
+            state._filteredProjectsCache.clear();
+            state.isLoading = false;
+          } else {
+            throw new Error('Project not found');
+          }
+        } catch (error) {
+          state.error = 'Failed to update project';
+          state.isLoading = false;
         }
       }),
 
       deleteProject: (id) => set((state) => {
-        const index = state.projects.findIndex(p => p.id === id);
-        if (index !== -1) {
-          state.projects.splice(index, 1);
-          state._filteredProjectsCache.clear();
+        state.isLoading = true;
+        state.error = null;
+        try {
+          const index = state.projects.findIndex(p => p.id === id);
+          if (index !== -1) {
+            state.projects.splice(index, 1);
+            state._filteredProjectsCache.clear();
+            state.isLoading = false;
+          } else {
+            throw new Error('Project not found');
+          }
+        } catch (error) {
+          state.error = 'Failed to delete project';
+          state.isLoading = false;
         }
       }),
 
@@ -164,6 +196,15 @@ export const useProjectStore = create<ProjectStore>()(
       
       setZoomLevel: (level) => set((state) => {
         state.zoomLevel = Math.max(50, Math.min(150, level));
+      }),
+
+      // Loading and error actions
+      setLoading: (loading) => set((state) => {
+        state.isLoading = loading;
+      }),
+
+      setError: (error) => set((state) => {
+        state.error = error;
       }),
 
       // Risk management
