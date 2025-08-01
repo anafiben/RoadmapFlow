@@ -6,9 +6,9 @@ import { initialProjects } from '@/data/initialProjects';
 export type ViewMode = 'year' | 'quarter' | 'multi-year' | 'list';
 
 interface ProjectFilters {
-  status?: Status | null;
-  month?: number | null;
-  year?: number | null;
+  status?: Status;
+  month?: number;
+  year?: number;
   search?: string;
 }
 
@@ -245,7 +245,7 @@ export const useProjectStore = create<ProjectStore>()(
         }
 
         // Filter by month
-        if (filters.month !== null && filters.month !== undefined) {
+        if (filters.month !== undefined) {
           filtered = filtered.filter(p => {
             if (!p.startDate) return false;
             return new Date(p.startDate).getMonth() === filters.month;

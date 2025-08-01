@@ -36,27 +36,27 @@ export default function FilterControls() {
 
   // Debounced search to improve performance
   const debouncedSearch = useDebounceCallback((value: string) => {
-    setFilters({ ...filters, search: value || null });
+    setFilters({ ...filters, search: value || undefined });
   }, 300);
 
   const handleStatusFilter = (status: string) => {
     setFilters({
       ...filters,
-      status: status === 'all' ? null : status as Status
+      status: status === 'all' ? undefined : status as Status
     });
   };
 
   const handleMonthFilter = (month: string) => {
     setFilters({
       ...filters,
-      month: month === 'all' ? null : parseInt(month)
+      month: month === 'all' ? undefined : parseInt(month)
     });
   };
 
   const handleYearFilter = (year: string) => {
     setFilters({
       ...filters,
-      year: year === 'all' ? null : parseInt(year)
+      year: year === 'all' ? undefined : parseInt(year)
     });
   };
 
@@ -97,7 +97,7 @@ export default function FilterControls() {
     console.log('Project clicked:', project);
   };
 
-  const hasActiveFilters = filters.status || filters.month !== null || filters.year || filters.search;
+  const hasActiveFilters = filters.status || filters.month !== undefined || filters.year || filters.search;
 
   return (
     <Card className="bg-surface-100/30 backdrop-blur rounded-xl p-6 border border-surface-200/50">
@@ -183,7 +183,7 @@ export default function FilterControls() {
 
         {/* Month Filter */}
         <Select 
-          value={filters.month !== null && filters.month !== undefined ? filters.month.toString() : 'all'} 
+          value={filters.month !== undefined ? filters.month.toString() : 'all'} 
           onValueChange={handleMonthFilter}
         >
           <SelectTrigger className="bg-surface-200/50 border-surface-300/50 text-slate-200">
