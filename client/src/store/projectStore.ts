@@ -89,6 +89,8 @@ export const useProjectStore = create<ProjectStore>()(
         projects: state.projects.filter(p => p.id !== id)
       })),
 
+      clearProjects: () => set({ projects: [] }),
+
       setFilter: (key, value) => set((state) => ({
         filters: { ...state.filters, [key]: value }
       })),

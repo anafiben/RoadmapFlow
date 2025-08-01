@@ -29,6 +29,7 @@ import { DatabaseManager } from '@/db/indexedDB';
 import { IProject } from '@/types';
 import PerformanceTestPanel from '@/components/performance/PerformanceTestPanel';
 import AccessibilityTestPanel from '@/components/accessibility/AccessibilityTestPanel';
+import EdgeCaseTestPanel from '@/components/testing/EdgeCaseTestPanel';
 
 export default function PerformanceDashboard() {
   const { isRTL } = useTranslation();
@@ -395,6 +396,10 @@ export default function PerformanceDashboard() {
 
           <TabsContent value="accessibility" className="space-y-6">
             <AccessibilityTestPanel />
+          </TabsContent>
+
+          <TabsContent value="optimization" className="space-y-6">
+            <EdgeCaseTestPanel />
           </TabsContent>
 
           <TabsContent value="overview" className="space-y-6">
